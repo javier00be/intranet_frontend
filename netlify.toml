@@ -1,0 +1,16 @@
+# Publicación del frontend en Netlify.
+# En Netlify, define la variable API_URL con la dirección del backend
+# (por ejemplo https://mi-backend.onrender.com).
+
+[build]
+  command = "node scripts/set-api-url.mjs && npx ng build --configuration production"
+  publish = "dist/intranet-escolar/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Angular maneja las rutas en el navegador: cualquier ruta sirve index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
