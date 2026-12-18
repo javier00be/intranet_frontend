@@ -76,9 +76,9 @@ interface AsistenciaRow {
                 [style]="{ minWidth: '200px' }" />
               <p-inputNumber
                 [(ngModel)]="notaForm.valor"
-                placeholder="Nota (0–20)"
+                placeholder="Nota (0 a 20)"
                 [min]="0" [max]="20"
-                [maxFractionDigits]="2"
+                [maxFractionDigits]="0"
                 [style]="{ width: '140px' }" />
               <p-select
                 [options]="tipoOptions"
@@ -350,9 +350,9 @@ export class NotasComponent implements OnInit {
         this.savingNota.set(false);
         this.messageService.add({ severity: 'success', summary: 'Guardado', detail: 'Calificación registrada' });
       },
-      error: () => {
+      error: (err) => {
         this.savingNota.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar la calificación' });
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: err?.error?.message || 'No se pudo guardar la calificación' });
       }
     });
   }
