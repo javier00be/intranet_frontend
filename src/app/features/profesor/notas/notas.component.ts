@@ -44,19 +44,19 @@ interface AsistenciaRow {
       <div class="filter-bar">
         <p-select
           [options]="cursoOptions()"
-          [(ngModel)]="selectedCursoId"
+          [ngModel]="selectedCursoId()"
+          (ngModelChange)="selectedCursoId.set($event); onCursoChange()"
           optionLabel="label"
           optionValue="value"
           placeholder="Seleccioná un curso"
-          [style]="{ minWidth: '320px' }"
-          (onChange)="onCursoChange()" />
+          [style]="{ minWidth: '320px' }" />
       </div>
 
       <div *ngIf="loading()" class="loading">
         <p-skeleton *ngFor="let _ of [1,2,3]" height="60px" styleClass="mb-2" />
       </div>
 
-      <p-tabs *ngIf="selectedCursoId && !loading()">
+      <p-tabs *ngIf="selectedCursoId() && !loading()">
         <p-tablist>
           <p-tab value="0">Calificaciones</p-tab>
           <p-tab value="1">Asistencia</p-tab>
@@ -144,7 +144,8 @@ interface AsistenciaRow {
         <p-tabpanel value="1">
           <div class="asistencia-header">
             <p-datepicker
-              [(ngModel)]="asistenciaFecha"
+              [ngModel]="asistenciaFecha()"
+              (ngModelChange)="asistenciaFecha.set($event)"
               dateFormat="dd/mm/yy"
               placeholder="Fecha de asistencia"
               [style]="{ width: '180px' }" />
@@ -153,7 +154,7 @@ interface AsistenciaRow {
               icon="pi pi-check"
               (onClick)="saveAsistencia()"
               [loading]="savingAsistencia()"
-              [disabled]="!asistenciaFecha || asistenciaRows().length === 0" />
+              [disabled]="!asistenciaFecha() || asistenciaRows().length === 0" />
           </div>
 
           <p-table [value]="asistenciaRows()" responsiveLayout="scroll" stripedRows>
@@ -191,7 +192,7 @@ interface AsistenciaRow {
         </p-tabpanels>
       </p-tabs>
 
-      <div *ngIf="!selectedCursoId" class="select-prompt">
+      <div *ngIf="!selectedCursoId()" class="select-prompt">
         <i class="pi pi-chart-bar"></i>
         <p>Seleccioná un curso para registrar notas y asistencia</p>
       </div>
@@ -244,7 +245,7 @@ export class NotasComponent implements OnInit {
   loading = signal(false);
   savingNota = signal(false);
   savingAsistencia = signal(false);
-  selectedCursoId: number | null = null;
+  selectedCursoId = signal<number | null>(null);
 
   notaForm = {
     estudianteId: null as number | null,
@@ -261,7 +262,7 @@ export class NotasComponent implements OnInit {
     { label: 'Proyecto', value: 'PROYECTO' }
   ];
 
-  asistenciaFecha: Date | null = new Date();
+  asistenciaFecha = signal<Date | null>(new Date());
 
   cursoOptions = computed(() =>
     this.cursos().map(c => ({
@@ -283,7 +284,7 @@ export class NotasComponent implements OnInit {
       const cursoParam = this.route.snapshot.queryParamMap.get('curso');
       const estudianteParam = this.route.snapshot.queryParamMap.get('estudiante');
       if (cursoParam) {
-        this.selectedCursoId = Number(cursoParam);
+        this.selectedCursoId.set(Number(cursoParam));
         if (estudianteParam) this.notaForm.estudianteId = Number(estudianteParam);
         this.loadCursoData();
       }
@@ -298,14 +299,14 @@ export class NotasComponent implements OnInit {
   }
 
   private loadCursoData(): void {
-    if (!this.selectedCursoId) return;
-    const curso = this.cursos().find(c => c.id === this.selectedCursoId);
+    if (!this.selectedCursoId()) return;
+    const curso = this.cursos().find(c => c.id === this.selectedCursoId());
     if (!curso) return;
 
     this.loading.set(true);
     forkJoin({
       estudiantes: this.estudianteService.getByNivelAndGrado(curso.nivel, curso.grados?.[0] ?? 1, curso.seccion),
-      calificaciones: this.estudianteService.getCalificacionesByCurso(this.selectedCursoId!)
+      calificaciones: this.estudianteService.getCalificacionesByCurso(this.selectedCursoId()!)
     }).subscribe({
       next: ({ estudiantes, calificaciones }) => {
         this.estudiantes.set(estudiantes);
@@ -329,12 +330,12 @@ export class NotasComponent implements OnInit {
   }
 
   saveNota(): void {
-    if (!this.notaForm.estudianteId || this.notaForm.valor == null || !this.selectedCursoId) return;
+    if (!this.notaForm.estudianteId || this.notaForm.valor == null || !this.selectedCursoId()) return;
     this.savingNota.set(true);
 
     const dto: Partial<CalificacionDTO> = {
       estudianteId: this.notaForm.estudianteId,
-      cursoId: this.selectedCursoId,
+      cursoId: this.selectedCursoId()!,
       valor: this.notaForm.valor,
       tipo: this.notaForm.tipo,
       fecha: this.notaForm.fecha ? this.notaForm.fecha.toISOString().slice(0, 19) : new Date().toISOString().slice(0, 19),
@@ -357,13 +358,13 @@ export class NotasComponent implements OnInit {
   }
 
   saveAsistencia(): void {
-    if (!this.asistenciaFecha || !this.selectedCursoId || this.asistenciaRows().length === 0) return;
+    if (!this.asistenciaFecha() || !this.selectedCursoId() || this.asistenciaRows().length === 0) return;
     this.savingAsistencia.set(true);
 
-    const fechaStr = this.asistenciaFecha.toISOString().slice(0, 10);
+    const fechaStr = this.asistenciaFecha()!.toISOString().slice(0, 10);
     const dtos = this.asistenciaRows().map(row => ({
       estudianteId: row.estudianteId,
-      cursoId: this.selectedCursoId!,
+      cursoId: this.selectedCursoId()!,
       fecha: fechaStr,
       presente: row.presente,
       observaciones: row.observaciones || undefined

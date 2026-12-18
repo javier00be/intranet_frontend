@@ -24,4 +24,8 @@ export class ReportesService {
   getReportes(): Observable<ReportesDTO> {
     return this.http.get<ReportesDTO>(this.apiUrl);
   }
+
+  getReportesPdf(): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/pdf`, { responseType: 'blob' });
+  }
 }

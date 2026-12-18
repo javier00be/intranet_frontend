@@ -1,13 +1,14 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SkeletonModule } from 'primeng/skeleton';
+import { ButtonModule } from 'primeng/button';
 import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-estudiante-tareas',
   standalone: true,
-  imports: [CommonModule, SkeletonModule],
+  imports: [CommonModule, SkeletonModule, ButtonModule],
   template: `
     <div class="page">
       <div class="page-header">
@@ -50,9 +51,9 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
                 <p class="task-desc">{{ tarea.descripcion }}</p>
               }
               @if (tarea.archivoUrl) {
-                <a [href]="tarea.archivoUrl" target="_blank" class="archivo-link">
-                  <i class="pi pi-paperclip"></i> Ver archivo adjunto
-                </a>
+                <button class="archivo-link" (click)="descargar(tarea)">
+                  <i class="pi pi-paperclip"></i> Descargar adjunto
+                </button>
               }
             </div>
           }
@@ -118,6 +119,11 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
       font-size: 0.8125rem;
       color: var(--accent);
       text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
     }
     .archivo-link:hover { text-decoration: underline; }
 
@@ -128,6 +134,12 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
 })
 export class EstudianteTareasComponent implements OnInit {
   private tareaService = inject(TareaService);
+
+  descargar(tarea: TareaDTO): void {
+    if (!tarea.archivoUrl) return;
+    const nombre = tarea.archivoUrl.split('/').pop() ?? 'adjunto';
+    this.tareaService.downloadAdjunto(tarea.archivoUrl, nombre);
+  }
 
   loading = signal(true);
   tareas  = signal<TareaDTO[]>([]);

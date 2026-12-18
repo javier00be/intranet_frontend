@@ -34,16 +34,16 @@ export class PadresComponent implements OnInit {
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
 
-  displayCreate = false;
-  displayEdit = false;
-  displayAsignar = false;
-  displayConfirm = false;
-  pendingPadre: Padre | null = null;
-  pendingAction: 'desactivar' | 'reactivar' = 'desactivar';
-  isLoading = signal<boolean>(true);
-  padres: Padre[] = [];
-  selectedPadre: Padre | null = null;
-  hijoIdInput: number | null = null;
+  displayCreate = signal(false);
+  displayEdit = signal(false);
+  displayAsignar = signal(false);
+  displayConfirm = signal(false);
+  pendingPadre = signal<Padre | null>(null);
+  pendingAction = signal<'desactivar' | 'reactivar'>('desactivar');
+  isLoading = signal(true);
+  padres = signal<Padre[]>([]);
+  selectedPadre = signal<Padre | null>(null);
+  hijoIdInput = signal<number | null>(null);
 
   ngOnInit() {
     this.loadPadres();
@@ -52,7 +52,7 @@ export class PadresComponent implements OnInit {
   loadPadres() {
     this.isLoading.set(true);
     this.padreService.getAll().subscribe({
-      next: (data) => { this.padres = data; this.isLoading.set(false); },
+      next: (data) => { this.padres.set(data); this.isLoading.set(false); },
       error: () => {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los padres' });
         this.isLoading.set(false);
@@ -61,19 +61,19 @@ export class PadresComponent implements OnInit {
   }
 
   showCreateDialog() {
-    this.selectedPadre = null;
-    this.displayCreate = true;
+    this.selectedPadre.set(null);
+    this.displayCreate.set(true);
   }
 
   showEditDialog(padre: Padre) {
-    this.selectedPadre = padre;
-    this.displayEdit = true;
+    this.selectedPadre.set(padre);
+    this.displayEdit.set(true);
   }
 
   showAsignarHijoDialog(padre: Padre) {
-    this.selectedPadre = padre;
-    this.hijoIdInput = null;
-    this.displayAsignar = true;
+    this.selectedPadre.set(padre);
+    this.hijoIdInput.set(null);
+    this.displayAsignar.set(true);
   }
 
   async onCreatePadre(data: PadreFormOutput) {
@@ -96,7 +96,7 @@ export class PadresComponent implements OnInit {
     }).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Padre registrado correctamente' });
-        this.displayCreate = false;
+        this.displayCreate.set(false);
         this.loadPadres();
       },
       error: () => {
@@ -106,14 +106,14 @@ export class PadresComponent implements OnInit {
   }
 
   onUpdatePadre(data: PadreFormOutput) {
-    if (!this.selectedPadre) return;
-    this.padreService.update(this.selectedPadre.id!, {
-      usuario: { id: this.selectedPadre.usuario.id },
+    if (!this.selectedPadre()) return;
+    this.padreService.update(this.selectedPadre()!.id!, {
+      usuario: { id: this.selectedPadre()!.usuario.id },
       telefono: data.telefono
     }).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Padre actualizado' });
-        this.displayEdit = false;
+        this.displayEdit.set(false);
         this.loadPadres();
       },
       error: () => {
@@ -123,20 +123,20 @@ export class PadresComponent implements OnInit {
   }
 
   onToggleActivoPadre(padre: Padre) {
-    this.pendingPadre = padre;
-    this.pendingAction = padre.activo !== false ? 'desactivar' : 'reactivar';
-    this.displayConfirm = true;
+    this.pendingPadre.set(padre);
+    this.pendingAction.set(padre.activo !== false ? 'desactivar' : 'reactivar');
+    this.displayConfirm.set(true);
   }
 
   executeAction() {
-    if (!this.pendingPadre?.id) return;
-    const op = this.pendingAction === 'desactivar'
-      ? this.padreService.delete(this.pendingPadre.id)
-      : this.padreService.reactivate(this.pendingPadre.id);
+    if (!this.pendingPadre()?.id) return;
+    const op = this.pendingAction() === 'desactivar'
+      ? this.padreService.delete(this.pendingPadre()!.id!)
+      : this.padreService.reactivate(this.pendingPadre()!.id!);
     op.subscribe({
       next: () => {
-        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: `Padre ${this.pendingAction === 'desactivar' ? 'desactivado' : 'reactivado'}` });
-        this.pendingPadre = null;
+        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: `Padre ${this.pendingAction() === 'desactivar' ? 'desactivado' : 'reactivado'}` });
+        this.pendingPadre.set(null);
         this.loadPadres();
       },
       error: () => {
@@ -146,12 +146,12 @@ export class PadresComponent implements OnInit {
   }
 
   onAddHijo() {
-    if (!this.selectedPadre?.id || !this.hijoIdInput) return;
-    this.padreService.addHijo(this.selectedPadre.id, this.hijoIdInput).subscribe({
+    if (!this.selectedPadre()?.id || !this.hijoIdInput()) return;
+    this.padreService.addHijo(this.selectedPadre()!.id!, this.hijoIdInput()!).subscribe({
       next: (updated) => {
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Estudiante asignado correctamente' });
-        this.selectedPadre = updated;
-        this.hijoIdInput = null;
+        this.selectedPadre.set(updated);
+        this.hijoIdInput.set(null);
         this.loadPadres();
       },
       error: () => {
@@ -161,11 +161,11 @@ export class PadresComponent implements OnInit {
   }
 
   onRemoveHijo(estudianteId: number) {
-    if (!this.selectedPadre?.id) return;
-    this.padreService.removeHijo(this.selectedPadre.id, estudianteId).subscribe({
+    if (!this.selectedPadre()?.id) return;
+    this.padreService.removeHijo(this.selectedPadre()!.id!, estudianteId).subscribe({
       next: (updated) => {
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Estudiante removido' });
-        this.selectedPadre = updated;
+        this.selectedPadre.set(updated);
         this.loadPadres();
       },
       error: () => {
@@ -174,7 +174,7 @@ export class PadresComponent implements OnInit {
     });
   }
 
-  get confirmSev(): ButtonSeverity { return this.pendingAction === 'desactivar' ? 'danger' : 'success'; }
+  get confirmSev(): ButtonSeverity { return this.pendingAction() === 'desactivar' ? 'danger' : 'success'; }
 
   getIniciales(padre: Padre): string {
     const n = padre.usuario?.nombre?.[0] ?? '';

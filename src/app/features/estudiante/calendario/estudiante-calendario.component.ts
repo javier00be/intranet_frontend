@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions, EventClickArg, EventInput } from '@fullcalendar/core';
@@ -36,11 +36,10 @@ interface DetalleEvento {
 export class EstudianteCalendarioComponent implements OnInit {
   private eventoService = inject(EventoCalendarioService);
   private tareaService  = inject(TareaService);
-  private cdr           = inject(ChangeDetectorRef);
 
-  loading        = signal(true);
-  showDetail     = false;
-  selectedDetalle: DetalleEvento | null = null;
+  loading          = signal(true);
+  showDetail       = signal(false);
+  selectedDetalle  = signal<DetalleEvento | null>(null);
 
   calendarOptions = signal<CalendarOptions>({
     plugins:      [dayGridPlugin, timeGridPlugin, listPlugin],
@@ -70,7 +69,6 @@ export class EstudianteCalendarioComponent implements OnInit {
         ];
         this.calendarOptions.update(opts => ({ ...opts, events: fcEvents }));
         this.loading.set(false);
-        this.cdr.markForCheck();
       },
       error: () => this.loading.set(false)
     });
@@ -78,16 +76,15 @@ export class EstudianteCalendarioComponent implements OnInit {
 
   onEventClick(arg: EventClickArg) {
     const e = arg.event;
-    this.selectedDetalle = {
+    this.selectedDetalle.set({
       tipo:        e.extendedProps['tipo'],
       titulo:      e.title,
       descripcion: e.extendedProps['descripcion'],
       fechaInicio: e.startStr,
       fechaFin:    e.endStr || undefined,
       cursoNombre: e.extendedProps['cursoNombre']
-    };
-    this.showDetail = true;
-    this.cdr.markForCheck();
+    });
+    this.showDetail.set(true);
   }
 
   private eventoToFc(e: EventoCalendario): EventInput {

@@ -158,22 +158,27 @@ export class AuthService {
 
   async forgotPassword(email: string): Promise<RegisterResponse> {
     this.loading.set(true);
-
     try {
-      const response = await firstValueFrom(this.http.post<BackendAuthResponse>(`${API_URL}/api/auth/forgot-password`, {
-        email
-      }));
-
+      await firstValueFrom(this.http.post<void>(`${API_URL}/api/auth/forgot-password`, { email }));
       this.loading.set(false);
-      
-      if (response?.success) {
-        return { success: true, message: response.message || 'Se ha enviado un enlace de recuperación a tu correo' };
-      }
-
-      return { success: false, message: response?.message || 'Error al procesar la solicitud' };
+      return { success: true, message: 'Si el correo existe, recibirás un enlace de recuperación en unos minutos.' };
     } catch (error: any) {
       this.loading.set(false);
       return { success: false, message: error.error?.message || 'Error de conexión' };
+    }
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<RegisterResponse> {
+    this.loading.set(true);
+    try {
+      const response = await firstValueFrom(
+        this.http.post<{ message: string }>(`${API_URL}/api/auth/reset-password`, { token, newPassword })
+      );
+      this.loading.set(false);
+      return { success: true, message: response.message || 'Contraseña actualizada correctamente' };
+    } catch (error: any) {
+      this.loading.set(false);
+      return { success: false, message: error.error?.message || 'Error al restablecer la contraseña' };
     }
   }
 

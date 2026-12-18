@@ -97,20 +97,22 @@
   }
 
   <app-confirm-modal
-    [(visible)]="showConfirm"
-    [title]="pendingAction === 'desactivar' ? 'Desactivar curso' : 'Reactivar curso'"
-    [message]="(pendingAction === 'desactivar' ? '¿Desactivar ' : '¿Reactivar ') + (pendingCurso?.nombre ?? '') + '?'"
-    [confirmLabel]="pendingAction === 'desactivar' ? 'Desactivar' : 'Reactivar'"
+    [visible]="showConfirm()"
+    (visibleChange)="showConfirm.set($event)"
+    [title]="pendingAction() === 'desactivar' ? 'Desactivar curso' : 'Reactivar curso'"
+    [message]="(pendingAction() === 'desactivar' ? '¿Desactivar ' : '¿Reactivar ') + (pendingCurso()?.nombre ?? '') + '?'"
+    [confirmLabel]="pendingAction() === 'desactivar' ? 'Desactivar' : 'Reactivar'"
     [confirmSeverity]="confirmSev"
     (confirm)="executeAction()"
-    (cancel)="showConfirm = false" />
+    (cancel)="showConfirm.set(false)" />
 
   <app-modal
-    [(visible)]="showModal"
-    [title]="editingCurso ? 'Editar curso' : 'Nuevo curso'"
-    [subtitle]="editingCurso ? editingCurso.nombre : 'Completá los campos para registrar el curso'">
-    @if (showModal) {
-      <app-curso-form [curso]="editingCurso" (save)="onSave($event)" (cancel)="showModal = false" />
+    [visible]="showModal()"
+    (visibleChange)="showModal.set($event)"
+    [title]="editingCurso() ? 'Editar curso' : 'Nuevo curso'"
+    [subtitle]="editingCurso() ? editingCurso()!.nombre : 'Completá los campos para registrar el curso'">
+    @if (showModal()) {
+      <app-curso-form [curso]="editingCurso()" (save)="onSave($event)" (cancel)="showModal.set(false)" />
     }
   </app-modal>
 </div>

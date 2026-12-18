@@ -55,10 +55,10 @@ export class PagosComponent implements OnInit {
 
   loading = signal(true);
   mensualidades = signal<MensualidadDTO[]>([]);
-  showDetalle = false;
-  showConfirm = false;
-  confirmMsg = '';
-  private pendingId: number | null = null;
+  showDetalle = signal(false);
+  showConfirm = signal(false);
+  confirmMsg = signal('');
+  private pendingId = signal<number | null>(null);
   private _estudianteSeleccionado = signal<EstudiantePagos | null>(null);
 
   estudianteSeleccionado = computed(() => this._estudianteSeleccionado());
@@ -113,7 +113,7 @@ export class PagosComponent implements OnInit {
 
   abrirDetalle(ep: EstudiantePagos) {
     this._estudianteSeleccionado.set(ep);
-    this.showDetalle = true;
+    this.showDetalle.set(true);
   }
 
   mensualidadesOrdenadas(ep: EstudiantePagos): MensualidadDTO[] {
@@ -121,20 +121,20 @@ export class PagosComponent implements OnInit {
   }
 
   onPagar(m: MensualidadDTO) {
-    this.pendingId = m.id;
-    this.confirmMsg = `¿Registrar el pago de ${this.mesLabel(m.mes)} ${m.anio} de ${m.estudianteNombre}? Monto: S/ ${m.monto.toFixed(2)}`;
-    this.showConfirm = true;
+    this.pendingId.set(m.id);
+    this.confirmMsg.set(`¿Registrar el pago de ${this.mesLabel(m.mes)} ${m.anio} de ${m.estudianteNombre}? Monto: S/ ${m.monto.toFixed(2)}`);
+    this.showConfirm.set(true);
   }
 
   ejecutarPago() {
-    if (!this.pendingId) return;
-    this.mensualidadService.pagar(this.pendingId).subscribe({
+    if (!this.pendingId()) return;
+    this.mensualidadService.pagar(this.pendingId()!).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Pagado', detail: 'Mensualidad registrada como pagada' });
-        this.pendingId = null;
-        this.showConfirm = false;
+        this.pendingId.set(null);
+        this.showConfirm.set(false);
         this.load();
-        this.showDetalle = false;
+        this.showDetalle.set(false);
       },
       error: () => {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo registrar el pago' });

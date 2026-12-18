@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FullCalendarModule } from '@fullcalendar/angular';
@@ -33,13 +33,12 @@ import { EventoCalendarioService, EventoCalendario } from '../../../core/service
 export class DirectorCalendarioComponent implements OnInit {
   private eventoService  = inject(EventoCalendarioService);
   private messageService = inject(MessageService);
-  private cdr            = inject(ChangeDetectorRef);
 
   loading      = signal(true);
-  showModal    = false;
-  showConfirm  = false;
-  editingId: number | null = null;
-  pendingDeleteId: number | null = null;
+  showModal    = signal(false);
+  showConfirm  = signal(false);
+  editingId    = signal<number | null>(null);
+  pendingDeleteId = signal<number | null>(null);
 
   form: Omit<EventoCalendario, 'id'> = this.emptyForm();
 
@@ -71,7 +70,6 @@ export class DirectorCalendarioComponent implements OnInit {
           events: eventos.map(this.toFcEvent)
         }));
         this.loading.set(false);
-        this.cdr.markForCheck();
       },
       error: () => this.loading.set(false)
     });
@@ -81,35 +79,33 @@ export class DirectorCalendarioComponent implements OnInit {
     this.form = this.emptyForm();
     this.form.fechaInicio = arg.startStr;
     this.form.fechaFin    = arg.endStr ?? arg.startStr;
-    this.editingId        = null;
-    this.showModal        = true;
-    this.cdr.markForCheck();
+    this.editingId.set(null);
+    this.showModal.set(true);
   }
 
   onEventClick(arg: EventClickArg) {
     const e = arg.event;
-    this.editingId        = Number(e.id);
+    this.editingId.set(Number(e.id));
     this.form.titulo      = e.title;
     this.form.descripcion = e.extendedProps['descripcion'] ?? '';
     this.form.fechaInicio = e.startStr;
     this.form.fechaFin    = e.endStr ?? e.startStr;
     this.form.color       = e.backgroundColor || '#6366f1';
-    this.showModal        = true;
-    this.cdr.markForCheck();
+    this.showModal.set(true);
   }
 
   save() {
     if (!this.form.titulo?.trim()) return;
     const payload: EventoCalendario = { ...this.form };
-    const op = this.editingId
-      ? this.eventoService.update(this.editingId, payload)
+    const op = this.editingId()
+      ? this.eventoService.update(this.editingId()!, payload)
       : this.eventoService.create(payload);
 
     op.subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Éxito',
-          detail: this.editingId ? 'Evento actualizado' : 'Evento creado' });
-        this.showModal = false;
+          detail: this.editingId() ? 'Evento actualizado' : 'Evento creado' });
+        this.showModal.set(false);
         this.loadEventos();
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar el evento' })
@@ -117,20 +113,19 @@ export class DirectorCalendarioComponent implements OnInit {
   }
 
   confirmDelete() {
-    if (this.editingId) {
-      this.pendingDeleteId = this.editingId;
-      this.showModal       = false;
-      this.showConfirm     = true;
-      this.cdr.markForCheck();
+    if (this.editingId()) {
+      this.pendingDeleteId.set(this.editingId());
+      this.showModal.set(false);
+      this.showConfirm.set(true);
     }
   }
 
   executeDelete() {
-    if (!this.pendingDeleteId) return;
-    this.eventoService.delete(this.pendingDeleteId).subscribe({
+    if (!this.pendingDeleteId()) return;
+    this.eventoService.delete(this.pendingDeleteId()!).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Evento eliminado' });
-        this.pendingDeleteId = null;
+        this.pendingDeleteId.set(null);
         this.loadEventos();
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' })

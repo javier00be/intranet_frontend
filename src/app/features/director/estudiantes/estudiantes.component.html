@@ -4,13 +4,14 @@
   <div class="page-header">
     <div class="header-left">
       <h2>Estudiantes</h2>
-      <span class="student-count">{{ filteredEstudiantes.length }} alumnos</span>
+      <span class="student-count">{{ filteredEstudiantes().length }} alumnos</span>
     </div>
     <div class="search-wrapper">
       <i class="pi pi-search"></i>
       <input
         pInputText
-        [(ngModel)]="searchTerm"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
         placeholder="Buscar por nombre o DNI…"
         class="search-input" />
     </div>
@@ -24,7 +25,7 @@
     </div>
   } @else {
     <p-table
-      [value]="filteredEstudiantes"
+      [value]="filteredEstudiantes()"
       [paginator]="true"
       [rows]="15"
       [showCurrentPageReport]="true"

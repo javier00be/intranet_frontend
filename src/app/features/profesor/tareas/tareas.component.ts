@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
@@ -10,6 +10,7 @@ import { TableModule } from 'primeng/table';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TooltipModule } from 'primeng/tooltip';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { CursoService, Curso } from '../../../core/services/curso.service';
 import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
@@ -21,7 +22,7 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
   imports: [
     CommonModule, FormsModule,
     Select, InputTextModule, Textarea, DatePicker, ButtonModule,
-    TableModule, SkeletonModule, ToastModule, ConfirmDialogModule
+    TableModule, SkeletonModule, ToastModule, ConfirmDialogModule, TooltipModule
   ],
   providers: [MessageService, ConfirmationService],
   template: `
@@ -36,17 +37,19 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
       <div class="filter-bar">
         <p-select
           [options]="cursoOptions()"
-          [(ngModel)]="selectedCursoId"
+          [ngModel]="selectedCursoId()"
+          (ngModelChange)="selectedCursoId.set($event); onCursoChange()"
           optionLabel="label"
           optionValue="value"
           placeholder="Seleccioná un curso"
-          [style]="{ minWidth: '320px' }"
-          (onChange)="onCursoChange()" />
+          [style]="{ minWidth: '320px' }" />
       </div>
 
-      @if (selectedCursoId) {
+      @if (selectedCursoId()) {
         <div class="nueva-tarea-form">
           <h4>Nueva tarea</h4>
+          <input #fileInput type="file" style="display:none" (change)="onFileSelected($event)" />
+
           <div class="form-row">
             <input
               pInputText
@@ -58,6 +61,17 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
               dateFormat="dd/mm/yy"
               placeholder="Fecha de entrega"
               [style]="{ width: '180px' }" />
+            <p-button
+              icon="pi pi-paperclip"
+              [text]="true"
+              pTooltip="Adjuntar archivo"
+              (onClick)="fileInput.click()" />
+            @if (selectedFile()) {
+              <span class="file-chip">
+                <i class="pi pi-file"></i> {{ selectedFile()!.name }}
+                <button class="chip-remove" (click)="clearFile(); fileInput.value = ''">×</button>
+              </span>
+            }
             <p-button
               label="Agregar"
               icon="pi pi-plus"
@@ -93,6 +107,7 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
                 <th>Título</th>
                 <th>Descripción</th>
                 <th>Fecha de entrega</th>
+                <th>Adjunto</th>
                 <th style="width: 80px"></th>
               </tr>
             </ng-template>
@@ -101,6 +116,24 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
                 <td><strong>{{ t.titulo }}</strong></td>
                 <td class="td-desc">{{ t.descripcion ?? '—' }}</td>
                 <td>{{ t.fechaEntrega ? (t.fechaEntrega | date:'dd/MM/yyyy') : '—' }}</td>
+                <td>
+                  @if (t.archivoUrl) {
+                    <p-button
+                      icon="pi pi-download"
+                      size="small"
+                      [text]="true"
+                      pTooltip="Descargar adjunto"
+                      (onClick)="descargar(t)" />
+                  } @else {
+                    <p-button
+                      icon="pi pi-upload"
+                      size="small"
+                      [text]="true"
+                      severity="secondary"
+                      pTooltip="Subir adjunto"
+                      (onClick)="uploadParaTarea(t)" />
+                  }
+                </td>
                 <td>
                   <p-button
                     icon="pi pi-trash"
@@ -152,6 +185,17 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
     .select-prompt { text-align: center; padding: 4rem; color: var(--ink-4); }
     .select-prompt i { font-size: 2.5rem; display: block; margin-bottom: 1rem; color: var(--line); }
     .select-prompt p { margin: 0; font-size: 0.9375rem; }
+
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: var(--accent-soft); color: var(--accent);
+      padding: 0.25em 0.6em; border-radius: 6px; font-size: 0.8125rem;
+      max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .chip-remove {
+      background: none; border: none; cursor: pointer;
+      color: var(--accent); font-size: 1rem; line-height: 1; padding: 0;
+    }
   `]
 })
 export class TareasComponent implements OnInit {
@@ -160,11 +204,15 @@ export class TareasComponent implements OnInit {
   private messageService = inject(MessageService);
   private confirmationService = inject(ConfirmationService);
 
+  @ViewChild('fileInput') fileInputRef!: ElementRef<HTMLInputElement>;
+
   cursos   = signal<Curso[]>([]);
   tareas   = signal<TareaDTO[]>([]);
   loading  = signal(false);
   saving   = signal(false);
-  selectedCursoId: number | null = null;
+  selectedCursoId  = signal<number | null>(null);
+  selectedFile     = signal<File | null>(null);
+  uploadTargetId   = signal<number | null>(null);
 
   form = { titulo: '', descripcion: '', fechaEntrega: null as Date | null };
 
@@ -180,20 +228,58 @@ export class TareasComponent implements OnInit {
   }
 
   onCursoChange() {
-    if (!this.selectedCursoId) return;
+    if (!this.selectedCursoId()) return;
     this.loading.set(true);
-    this.tareaService.getByCurso(this.selectedCursoId).subscribe({
+    this.tareaService.getByCurso(this.selectedCursoId()!).subscribe({
       next: (data) => { this.tareas.set(data); this.loading.set(false); },
       error: () => this.loading.set(false)
     });
   }
 
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    if (this.uploadTargetId()) {
+      // Upload directo a una tarea existente
+      if (file) this.subirAdjuntoATarea(this.uploadTargetId()!, file);
+      this.uploadTargetId.set(null);
+    } else {
+      this.selectedFile.set(file);
+    }
+  }
+
+  clearFile(): void {
+    this.selectedFile.set(null);
+  }
+
+  uploadParaTarea(tarea: TareaDTO): void {
+    this.uploadTargetId.set(tarea.id!);
+    this.fileInputRef.nativeElement.click();
+  }
+
+  private subirAdjuntoATarea(tareaId: number, file: File): void {
+    this.tareaService.uploadAdjunto(tareaId, file).subscribe({
+      next: ({ archivoUrl }) => {
+        this.tareas.update(list => list.map(t => t.id === tareaId ? { ...t, archivoUrl } : t));
+        this.messageService.add({ severity: 'success', summary: 'Listo', detail: 'Adjunto subido' });
+      },
+      error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo subir el archivo' })
+    });
+  }
+
+  descargar(tarea: TareaDTO): void {
+    if (!tarea.archivoUrl) return;
+    const nombre = tarea.archivoUrl.split('/').pop() ?? 'adjunto';
+    this.tareaService.downloadAdjunto(tarea.archivoUrl, nombre);
+  }
+
   crearTarea() {
-    if (!this.selectedCursoId || !this.form.titulo.trim()) return;
+    if (!this.selectedCursoId() || !this.form.titulo.trim()) return;
     this.saving.set(true);
+    const file = this.selectedFile();
 
     const dto: TareaDTO = {
-      cursoId: this.selectedCursoId,
+      cursoId: this.selectedCursoId()!,
       titulo: this.form.titulo.trim(),
       descripcion: this.form.descripcion.trim() || undefined,
       fechaEntrega: this.form.fechaEntrega
@@ -203,10 +289,26 @@ export class TareasComponent implements OnInit {
 
     this.tareaService.create(dto).subscribe({
       next: (saved) => {
-        this.tareas.update(list => [saved, ...list]);
         this.form = { titulo: '', descripcion: '', fechaEntrega: null };
-        this.saving.set(false);
-        this.messageService.add({ severity: 'success', summary: 'Listo', detail: 'Tarea creada' });
+        this.selectedFile.set(null);
+        if (file && saved.id) {
+          this.tareaService.uploadAdjunto(saved.id, file).subscribe({
+            next: ({ archivoUrl }) => {
+              this.tareas.update(list => [{ ...saved, archivoUrl }, ...list]);
+              this.saving.set(false);
+              this.messageService.add({ severity: 'success', summary: 'Listo', detail: 'Tarea creada con adjunto' });
+            },
+            error: () => {
+              this.tareas.update(list => [saved, ...list]);
+              this.saving.set(false);
+              this.messageService.add({ severity: 'warn', summary: 'Parcial', detail: 'Tarea creada, pero no se pudo subir el adjunto' });
+            }
+          });
+        } else {
+          this.tareas.update(list => [saved, ...list]);
+          this.saving.set(false);
+          this.messageService.add({ severity: 'success', summary: 'Listo', detail: 'Tarea creada' });
+        }
       },
       error: () => {
         this.saving.set(false);

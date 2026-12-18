@@ -25,20 +25,20 @@ export class ForgotPasswordComponent {
   authService = inject(AuthService);
   private router = inject(Router);
   
-  email = '';
-  error = signal('');
+  email   = signal('');
+  error   = signal('');
   success = signal('');
 
   async onSubmit(): Promise<void> {
     this.error.set('');
     this.success.set('');
 
-    if (!this.email) {
+    if (!this.email()) {
       this.error.set('Por favor ingresa tu correo electrónico');
       return;
     }
 
-    const response = await this.authService.forgotPassword(this.email);
+    const response = await this.authService.forgotPassword(this.email());
     
     if (response.success) {
       this.success.set(response.message || 'Se ha enviado un enlace de recuperación a tu correo');

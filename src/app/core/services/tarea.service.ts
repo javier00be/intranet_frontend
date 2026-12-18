@@ -30,6 +30,23 @@ export class TareaService {
     return this.http.post<TareaDTO>(this.base, dto);
   }
 
+  uploadAdjunto(tareaId: number, file: File): Observable<{ archivoUrl: string }> {
+    const formData = new FormData();
+    formData.append('archivo', file);
+    return this.http.post<{ archivoUrl: string }>(`${this.base}/${tareaId}/adjunto`, formData);
+  }
+
+  downloadAdjunto(archivoUrl: string, nombreArchivo: string): void {
+    this.http.get(`${environment.apiUrl}${archivoUrl}`, { responseType: 'blob' }).subscribe(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombreArchivo;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }

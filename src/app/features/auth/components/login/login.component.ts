@@ -33,17 +33,17 @@ export class LoginComponent {
   authService = inject(AuthService);
   private router = inject(Router);
   
-  email = '';
-  password = '';
-  error = signal('');
+  email    = signal('');
+  password = signal('');
+  error    = signal('');
 
   async onLogin(): Promise<void> {
-    if (!this.email || !this.password) {
+    if (!this.email() || !this.password()) {
       this.error.set('Por favor ingresa correo y contraseña');
       return;
     }
     this.error.set('');
-    const response = await this.authService.login(this.email, this.password);
+    const response = await this.authService.login(this.email(), this.password());
     if (response.success) {
       const rol = response.user?.rol;
       if (rol === 'director') {

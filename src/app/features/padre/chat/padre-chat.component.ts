@@ -36,8 +36,8 @@ export class PadreChatComponent implements OnInit, AfterViewChecked {
   mensajes       = signal<MensajeDTO[]>([]);
   loadingMsgs    = signal(false);
   sending        = signal(false);
-  nuevoMensaje   = '';
-  showNewChat    = false;
+  nuevoMensaje   = signal('');
+  showNewChat    = signal(false);
 
   private shouldScroll = false;
 
@@ -79,7 +79,7 @@ export class PadreChatComponent implements OnInit, AfterViewChecked {
         const existe = this.conversaciones().find(c => c.id === conv.id);
         if (!existe) this.conversaciones.update(list => [conv, ...list]);
         this.selectConversacion(conv);
-        this.showNewChat = false;
+        this.showNewChat.set(false);
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo iniciar la conversación' })
     });
@@ -87,7 +87,7 @@ export class PadreChatComponent implements OnInit, AfterViewChecked {
 
   send() {
     const conv = this.selected();
-    const texto = this.nuevoMensaje.trim();
+    const texto = this.nuevoMensaje().trim();
     if (!conv || !texto || this.sending()) return;
 
     const userId = this.authService.user()?.id;
@@ -98,7 +98,7 @@ export class PadreChatComponent implements OnInit, AfterViewChecked {
     this.chatService.enviarMensaje(receptorId, texto).subscribe({
       next: msg => {
         this.mensajes.update(list => [...list, msg]);
-        this.nuevoMensaje = '';
+        this.nuevoMensaje.set('');
         this.sending.set(false);
         this.shouldScroll = true;
       },

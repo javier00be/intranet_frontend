@@ -98,7 +98,8 @@
 
 <!-- Modal detalle de mensualidades por alumno -->
 <p-dialog
-  [(visible)]="showDetalle"
+  [visible]="showDetalle()"
+  (visibleChange)="showDetalle.set($event)"
   [modal]="true"
   [closable]="true"
   [draggable]="false"
@@ -158,9 +159,10 @@
 </p-dialog>
 
 <app-confirm-modal
-  [(visible)]="showConfirm"
+  [visible]="showConfirm()"
+  (visibleChange)="showConfirm.set($event)"
   title="Registrar pago"
-  [message]="confirmMsg"
+  [message]="confirmMsg()"
   confirmLabel="Confirmar pago"
   (confirm)="ejecutarPago()"
-  (cancel)="showConfirm = false" />
+  (cancel)="showConfirm.set(false)" />

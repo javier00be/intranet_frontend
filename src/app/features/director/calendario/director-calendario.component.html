@@ -18,10 +18,11 @@
 
   <!-- Modal crear / editar -->
   <app-modal
-    [(visible)]="showModal"
-    [title]="editingId ? 'Editar evento' : 'Nuevo evento'"
+    [visible]="showModal()"
+    (visibleChange)="showModal.set($event)"
+    [title]="editingId() ? 'Editar evento' : 'Nuevo evento'"
     width="480px">
-    @if (showModal) {
+    @if (showModal()) {
       <div class="evento-form">
         <div class="field">
           <label>Título <span class="req">*</span></label>
@@ -52,11 +53,11 @@
           </div>
         </div>
         <div class="form-footer">
-          @if (editingId) {
+          @if (editingId()) {
             <p-button label="Eliminar" severity="danger" [text]="true"
               icon="pi pi-trash" (click)="confirmDelete()" />
           }
-          <p-button label="Cancelar" severity="secondary" [text]="true" (click)="showModal = false" />
+          <p-button label="Cancelar" severity="secondary" [text]="true" (click)="showModal.set(false)" />
           <p-button label="Guardar" icon="pi pi-check" (click)="save()" />
         </div>
       </div>
@@ -64,10 +65,11 @@
   </app-modal>
 
   <app-confirm-modal
-    [(visible)]="showConfirm"
+    [visible]="showConfirm()"
+    (visibleChange)="showConfirm.set($event)"
     title="Eliminar evento"
     message="¿Eliminar este evento del calendario?"
     confirmLabel="Eliminar"
     (confirm)="executeDelete()"
-    (cancel)="showConfirm = false" />
+    (cancel)="showConfirm.set(false)" />
 </div>

@@ -31,14 +31,14 @@ export class RegisterComponent {
   authService = inject(AuthService);
   private router = inject(Router);
   
-  nombre = '';
-  apellido = '';
-  email = '';
-  password = '';
-  confirmPassword = '';
-  rol: 'estudiante' | 'profesor' = 'estudiante';
-  
-  error = signal('');
+  nombre          = signal('');
+  apellido        = signal('');
+  email           = signal('');
+  password        = signal('');
+  confirmPassword = signal('');
+  rol             = signal<'estudiante' | 'profesor'>('estudiante');
+
+  error   = signal('');
   success = signal('');
 
   roles = [
@@ -50,27 +50,27 @@ export class RegisterComponent {
     this.error.set('');
     this.success.set('');
 
-    if (!this.nombre || !this.apellido || !this.email || !this.password) {
+    if (!this.nombre() || !this.apellido() || !this.email() || !this.password()) {
       this.error.set('Por favor completa todos los campos');
       return;
     }
 
-    if (this.password.length < 6) {
+    if (this.password().length < 6) {
       this.error.set('La contraseña debe tener al menos 6 caracteres');
       return;
     }
 
-    if (this.password !== this.confirmPassword) {
+    if (this.password() !== this.confirmPassword()) {
       this.error.set('Las contraseñas no coinciden');
       return;
     }
 
     const response = await this.authService.register({
-      nombre: this.nombre,
-      apellido: this.apellido,
-      email: this.email,
-      password: this.password,
-      rol: this.rol
+      nombre: this.nombre(),
+      apellido: this.apellido(),
+      email: this.email(),
+      password: this.password(),
+      rol: this.rol()
     });
     
     if (response.success) {

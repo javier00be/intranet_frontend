@@ -17,7 +17,7 @@
 
     <p-table
       *ngIf="!isLoading()"
-      [value]="padres"
+      [value]="padres()"
       [paginator]="true"
       [rows]="10"
       styleClass="p-datatable-striped">
@@ -73,49 +73,52 @@
 
   <!-- Modal confirmar desactivación -->
   <app-confirm-modal
-    [(visible)]="displayConfirm"
-    [title]="pendingAction === 'desactivar' ? 'Desactivar padre de familia' : 'Reactivar padre de familia'"
-    [message]="(pendingAction === 'desactivar' ? '¿Desactivar a ' : '¿Reactivar a ') + (pendingPadre?.usuario?.nombre ?? '') + ' ' + (pendingPadre?.usuario?.apellido ?? '') + '?'"
-    [confirmLabel]="pendingAction === 'desactivar' ? 'Desactivar' : 'Reactivar'"
+    [visible]="displayConfirm()"
+    (visibleChange)="displayConfirm.set($event)"
+    [title]="pendingAction() === 'desactivar' ? 'Desactivar padre de familia' : 'Reactivar padre de familia'"
+    [message]="(pendingAction() === 'desactivar' ? '¿Desactivar a ' : '¿Reactivar a ') + (pendingPadre()?.usuario?.nombre ?? '') + ' ' + (pendingPadre()?.usuario?.apellido ?? '') + '?'"
+    [confirmLabel]="pendingAction() === 'desactivar' ? 'Desactivar' : 'Reactivar'"
     [confirmSeverity]="confirmSev"
     (confirm)="executeAction()"
-    (cancel)="displayConfirm = false" />
+    (cancel)="displayConfirm.set(false)" />
 
   <!-- Modal Crear -->
-  <app-modal [(visible)]="displayCreate" title="Registrar Padre de Familia" subtitle="Creá la cuenta y el perfil del padre">
-    @if (displayCreate) {
-      <app-padre-form [padre]="null" (save)="onCreatePadre($event)" (cancel)="displayCreate = false" />
+  <app-modal [visible]="displayCreate()" (visibleChange)="displayCreate.set($event)" title="Registrar Padre de Familia" subtitle="Creá la cuenta y el perfil del padre">
+    @if (displayCreate()) {
+      <app-padre-form [padre]="null" (save)="onCreatePadre($event)" (cancel)="displayCreate.set(false)" />
     }
   </app-modal>
 
   <!-- Modal Editar -->
   <app-modal
-    [(visible)]="displayEdit"
+    [visible]="displayEdit()"
+    (visibleChange)="displayEdit.set($event)"
     title="Editar Padre de Familia"
-    [subtitle]="(selectedPadre?.usuario?.nombre ?? '') + ' ' + (selectedPadre?.usuario?.apellido ?? '')">
-    @if (displayEdit) {
-      <app-padre-form [padre]="selectedPadre" (save)="onUpdatePadre($event)" (cancel)="displayEdit = false" />
+    [subtitle]="(selectedPadre()?.usuario?.nombre ?? '') + ' ' + (selectedPadre()?.usuario?.apellido ?? '')">
+    @if (displayEdit()) {
+      <app-padre-form [padre]="selectedPadre()" (save)="onUpdatePadre($event)" (cancel)="displayEdit.set(false)" />
     }
   </app-modal>
 
   <!-- Modal Asignar Hijo -->
   <app-modal
-    [(visible)]="displayAsignar"
+    [visible]="displayAsignar()"
+    (visibleChange)="displayAsignar.set($event)"
     title="Asignar Estudiante"
-    [subtitle]="(selectedPadre?.usuario?.nombre ?? '') + ' ' + (selectedPadre?.usuario?.apellido ?? '')"
+    [subtitle]="(selectedPadre()?.usuario?.nombre ?? '') + ' ' + (selectedPadre()?.usuario?.apellido ?? '')"
     width="420px">
-    @if (displayAsignar) {
+    @if (displayAsignar()) {
       <div class="hijo-body">
         <p class="hijo-hint">Ingresá el ID del estudiante para asignarlo a este padre.</p>
         <div class="hijo-field">
           <label>ID del Estudiante</label>
-          <input pInputText type="number" [(ngModel)]="hijoIdInput" placeholder="Ej: 5" />
+          <input pInputText type="number" [ngModel]="hijoIdInput()" (ngModelChange)="hijoIdInput.set($event)" placeholder="Ej: 5" />
         </div>
-        @if ((selectedPadre?.hijoIds?.length ?? 0) > 0) {
+        @if ((selectedPadre()?.hijoIds?.length ?? 0) > 0) {
           <div class="hijo-field">
             <label>Hijos actuales</label>
             <div class="hijos-chips">
-              @for (hId of selectedPadre?.hijoIds ?? []; track hId) {
+              @for (hId of selectedPadre()?.hijoIds ?? []; track hId) {
                 <span class="hijo-chip">
                   ID: {{ hId }}
                   <button class="chip-remove" (click)="onRemoveHijo(hId)"><i class="pi pi-times"></i></button>
@@ -125,8 +128,8 @@
           </div>
         }
         <div class="hijo-footer">
-          <p-button label="Cancelar" severity="secondary" [text]="true" (click)="displayAsignar = false" />
-          <p-button label="Asignar" icon="pi pi-link" [disabled]="!hijoIdInput" (click)="onAddHijo()" />
+          <p-button label="Cancelar" severity="secondary" [text]="true" (click)="displayAsignar.set(false)" />
+          <p-button label="Asignar" icon="pi pi-link" [disabled]="!hijoIdInput()" (click)="onAddHijo()" />
         </div>
       </div>
     }

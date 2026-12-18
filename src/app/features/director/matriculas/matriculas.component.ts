@@ -31,13 +31,13 @@ export class MatriculasComponent implements OnInit {
 
   loading = signal(true);
   matriculas = signal<MatriculaDTO[]>([]);
-  showForm = false;
-  showConfirm = false;
-  showConfirmPago = false;
-  showDetalle = false;
-  pendingMatricula: MatriculaDTO | null = null;
-  pendingPago: MatriculaDTO | null = null;
-  detalle: MatriculaDTO | null = null;
+  showForm = signal(false);
+  showConfirm = signal(false);
+  showConfirmPago = signal(false);
+  showDetalle = signal(false);
+  pendingMatricula = signal<MatriculaDTO | null>(null);
+  pendingPago = signal<MatriculaDTO | null>(null);
+  detalle = signal<MatriculaDTO | null>(null);
 
   ngOnInit() { this.load(); }
 
@@ -53,7 +53,7 @@ export class MatriculasComponent implements OnInit {
   }
 
   onSaved(result: MatriculaDTO[]) {
-    this.showForm = false;
+    this.showForm.set(false);
     this.messageService.add({
       severity: 'success',
       summary: 'Matrícula registrada',
@@ -63,25 +63,25 @@ export class MatriculasComponent implements OnInit {
   }
 
   verDetalle(m: MatriculaDTO) {
-    this.detalle = m;
-    this.showDetalle = true;
+    this.detalle.set(m);
+    this.showDetalle.set(true);
   }
 
   onPagarMatricula(m: MatriculaDTO) {
-    this.pendingPago = m;
-    this.showConfirmPago = true;
+    this.pendingPago.set(m);
+    this.showConfirmPago.set(true);
   }
 
   executePago() {
-    if (!this.pendingPago) return;
-    this.matriculaService.pagar(this.pendingPago.id).subscribe({
+    if (!this.pendingPago()) return;
+    this.matriculaService.pagar(this.pendingPago()!.id).subscribe({
       next: () => {
         this.messageService.add({
           severity: 'success',
           summary: 'Matrícula pagada',
-          detail: `Se generaron las mensualidades de ${this.pendingPago?.estudianteNombre}`
+          detail: `Se generaron las mensualidades de ${this.pendingPago()?.estudianteNombre}`
         });
-        this.pendingPago = null;
+        this.pendingPago.set(null);
         this.load();
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo registrar el pago' })
@@ -89,16 +89,16 @@ export class MatriculasComponent implements OnInit {
   }
 
   onDelete(m: MatriculaDTO) {
-    this.pendingMatricula = m;
-    this.showConfirm = true;
+    this.pendingMatricula.set(m);
+    this.showConfirm.set(true);
   }
 
   executeDelete() {
-    if (!this.pendingMatricula) return;
-    this.matriculaService.delete(this.pendingMatricula.id).subscribe({
+    if (!this.pendingMatricula()) return;
+    this.matriculaService.delete(this.pendingMatricula()!.id).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Eliminado', detail: 'Matrícula eliminada' });
-        this.pendingMatricula = null;
+        this.pendingMatricula.set(null);
         this.load();
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' })

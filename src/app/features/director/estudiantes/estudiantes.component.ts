@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal , ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -30,21 +30,21 @@ export class DirectorEstudiantesComponent implements OnInit {
   private messageService = inject(MessageService);
 
   loading = signal(true);
-  estudiantes: EstudianteDTO[] = [];
-  searchTerm = '';
+  estudiantes = signal<EstudianteDTO[]>([]);
+  searchTerm = signal('');
 
-  get filteredEstudiantes(): EstudianteDTO[] {
-    if (!this.searchTerm) return this.estudiantes;
-    const t = this.searchTerm.toLowerCase();
-    return this.estudiantes.filter(e =>
+  filteredEstudiantes = computed(() => {
+    if (!this.searchTerm()) return this.estudiantes();
+    const t = this.searchTerm().toLowerCase();
+    return this.estudiantes().filter(e =>
       `${e.usuario?.nombre ?? ''} ${e.usuario?.apellido ?? ''}`.toLowerCase().includes(t) ||
       (e.dni ?? '').toLowerCase().includes(t)
     );
-  }
+  });
 
   ngOnInit() {
     this.estudianteService.getAll().subscribe({
-      next: data => { this.estudiantes = data; this.loading.set(false); },
+      next: data => { this.estudiantes.set(data); this.loading.set(false); },
       error: () => {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los estudiantes' });
         this.loading.set(false);

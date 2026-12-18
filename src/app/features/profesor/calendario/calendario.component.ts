@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions, EventClickArg, EventInput } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -23,11 +23,10 @@ import { CommonModule } from '@angular/common';
 })
 export class CalendarioComponent implements OnInit {
   private eventoService = inject(EventoCalendarioService);
-  private cdr           = inject(ChangeDetectorRef);
 
-  loading        = signal(true);
-  showDetail     = false;
-  selectedEvento: EventoCalendario | null = null;
+  loading         = signal(true);
+  showDetail      = signal(false);
+  selectedEvento  = signal<EventoCalendario | null>(null);
 
   calendarOptions = signal<CalendarOptions>({
     plugins:      [dayGridPlugin, timeGridPlugin, listPlugin],
@@ -53,7 +52,6 @@ export class CalendarioComponent implements OnInit {
           events: eventos.map(this.toFcEvent)
         }));
         this.loading.set(false);
-        this.cdr.markForCheck();
       },
       error: () => this.loading.set(false)
     });
@@ -61,16 +59,15 @@ export class CalendarioComponent implements OnInit {
 
   onEventClick(arg: EventClickArg) {
     const e = arg.event;
-    this.selectedEvento = {
+    this.selectedEvento.set({
       id:           Number(e.id),
       titulo:       e.title,
       descripcion:  e.extendedProps['descripcion'],
       fechaInicio:  e.startStr,
       fechaFin:     e.endStr,
       color:        e.backgroundColor
-    };
-    this.showDetail = true;
-    this.cdr.markForCheck();
+    });
+    this.showDetail.set(true);
   }
 
   private toFcEvent(e: EventoCalendario): EventInput {

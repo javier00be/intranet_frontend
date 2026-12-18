@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -18,9 +18,9 @@ import { ReportesService, AlertaEstudiante } from '../../../core/services/report
 })
 export class ReportesComponent implements OnInit {
   private reportesService = inject(ReportesService);
-  private cdr             = inject(ChangeDetectorRef);
 
   loading          = signal(true);
+  exportando       = signal(false);
   performanceData  = signal<any>(null);
   paymentDistData  = signal<any>(null);
   attendanceData   = signal<any>(null);
@@ -37,6 +37,24 @@ export class ReportesComponent implements OnInit {
   doughnutOptions = {
     plugins: { legend: { labels: { color: '#4b5563' } } }
   };
+
+  exportarPdf() {
+    this.exportando.set(true);
+    this.reportesService.getReportesPdf().subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `reporte-director-${new Date().toISOString().slice(0, 10)}.pdf`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 100);
+        this.exportando.set(false);
+      },
+      error: () => {
+        this.exportando.set(false);
+      }
+    });
+  }
 
   ngOnInit() {
     this.reportesService.getReportes().subscribe({
@@ -71,11 +89,9 @@ export class ReportesComponent implements OnInit {
 
         this.alertas.set(data.alertas);
         this.loading.set(false);
-        this.cdr.markForCheck();
       },
       error: () => {
         this.loading.set(false);
-        this.cdr.markForCheck();
       }
     });
   }

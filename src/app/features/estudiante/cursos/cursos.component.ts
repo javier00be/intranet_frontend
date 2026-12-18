@@ -6,6 +6,7 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { CursoService, Curso } from '../../../core/services/curso.service';
 import { MatriculaService, MatriculaDTO } from '../../../core/services/matricula.service';
+import { switchMap, catchError, EMPTY } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -115,18 +116,19 @@ export class EstudianteCursosComponent implements OnInit {
   matricula = signal<MatriculaDTO | null>(null);
 
   ngOnInit() {
-    this.matriculaService.getMiMatricula().subscribe({
-      next: (m) => {
-        this.matricula.set(m);
-        this.cursoService.getByNivelAndGrado(m.nivel, m.grado).subscribe({
-          next: (data) => { this.cursos.set(data); this.loading.set(false); },
-          error: () => this.loading.set(false)
-        });
-      },
-      error: () => {
+    this.matriculaService.getMiMatricula().pipe(
+      catchError(() => {
         this.matricula.set(null);
         this.loading.set(false);
-      }
+        return EMPTY;
+      }),
+      switchMap(m => {
+        this.matricula.set(m);
+        return this.cursoService.getByNivelAndGrado(m.nivel, m.grado);
+      })
+    ).subscribe({
+      next: data => { this.cursos.set(data); this.loading.set(false); },
+      error: () => this.loading.set(false)
     });
   }
 

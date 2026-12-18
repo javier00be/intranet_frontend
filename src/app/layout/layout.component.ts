@@ -7,8 +7,11 @@ import { AvatarModule } from 'primeng/avatar';
 import { MenuModule } from 'primeng/menu';
 import { RippleModule } from 'primeng/ripple';
 import { TooltipModule } from 'primeng/tooltip';
+import { ToastModule } from 'primeng/toast';
 import { AuthService } from '../core/services/auth.service';
 import { ThemeService } from '../core/services/theme.service';
+import { NotificacionService } from '../core/services/notificacion.service';
+import { NotificacionPanelComponent } from './notificacion-panel/notificacion-panel.component';
 
 interface MenuItem {
   label: string;
@@ -21,8 +24,9 @@ interface MenuItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, ButtonModule, AvatarModule, MenuModule, RippleModule, TooltipModule],
+  imports: [CommonModule, RouterModule, ButtonModule, AvatarModule, MenuModule, RippleModule, TooltipModule, ToastModule, NotificacionPanelComponent],
   template: `
+    <p-toast />
     <div class="layout" [class.dark-mode]="themeService.darkMode()">
 
       <!-- Mobile overlay -->
@@ -122,9 +126,7 @@ interface MenuItem {
             <button class="icon-btn" (click)="themeService.toggle()" [title]="themeService.darkMode() ? 'Modo claro' : 'Modo oscuro'">
               <i class="pi" [class.pi-sun]="themeService.darkMode()" [class.pi-moon]="!themeService.darkMode()"></i>
             </button>
-            <button class="icon-btn" title="Notificaciones">
-              <i class="pi pi-bell"></i>
-            </button>
+            <app-notificacion-panel />
           </div>
         </header>
 
@@ -138,9 +140,10 @@ interface MenuItem {
   styles: [``]
 })
 export class LayoutComponent {
-  authService = inject(AuthService);
-  themeService = inject(ThemeService);
-  private router = inject(Router);
+  authService     = inject(AuthService);
+  themeService    = inject(ThemeService);
+  private router  = inject(Router);
+  private notifSvc = inject(NotificacionService);
 
   sidebarCollapsed = signal(false);
   mobileMenuOpen = signal(false);
@@ -168,8 +171,11 @@ export class LayoutComponent {
         { label: 'Profesores', icon: 'pi-users',          routerLink: '/director/profesores'  },
         { label: 'Padres',     icon: 'pi-heart',          routerLink: '/director/padres'      },
         { label: 'Estudiantes', icon: 'pi-graduation-cap', routerLink: '/director/estudiantes' },
-        { label: 'Reportes',   icon: 'pi-chart-bar',      routerLink: '/director/reportes'    },
-        { label: 'Calendario', icon: 'pi-calendar',       routerLink: '/director/calendario'  }
+        { label: 'Reportes',      icon: 'pi-chart-bar',      routerLink: '/director/reportes'       },
+        { label: 'Comunicados',   icon: 'pi-megaphone',      routerLink: '/director/comunicados'    },
+        { label: 'Horarios',      icon: 'pi-clock',          routerLink: '/director/horarios'       },
+        { label: 'Años Lectivos', icon: 'pi-calendar-plus', routerLink: '/director/anios-lectivos' },
+        { label: 'Calendario',    icon: 'pi-calendar',       routerLink: '/director/calendario'    }
       ];
     }
     
@@ -178,8 +184,10 @@ export class LayoutComponent {
         { label: 'Dashboard',  icon: 'pi-home',      routerLink: '/profesor/dashboard'  },
         { label: 'Mis Cursos', icon: 'pi-book',       routerLink: '/profesor/cursos'     },
         { label: 'Alumnos',    icon: 'pi-users',      routerLink: '/profesor/alumnos'    },
-        { label: 'Notas',      icon: 'pi-chart-bar',  routerLink: '/profesor/notas'      },
-        { label: 'Tareas',     icon: 'pi-file',       routerLink: '/profesor/tareas'     },
+        { label: 'Notas',        icon: 'pi-chart-bar',  routerLink: '/profesor/notas'        },
+        { label: 'Tareas',       icon: 'pi-file',       routerLink: '/profesor/tareas'       },
+        { label: 'Horarios',     icon: 'pi-clock',      routerLink: '/profesor/horarios'     },
+        { label: 'Comunicados',  icon: 'pi-megaphone',  routerLink: '/profesor/comunicados'  },
         { label: 'Calendario', icon: 'pi-calendar',   routerLink: '/profesor/calendario' }
       ];
     }
@@ -190,7 +198,8 @@ export class LayoutComponent {
         { label: 'Mis Hijos',   icon: 'pi-users',     routerLink: '/padre/hijos'        },
         { label: 'Calificaciones', icon: 'pi-star',   routerLink: '/padre/calificaciones' },
         { label: 'Asistencia',  icon: 'pi-calendar',  routerLink: '/padre/asistencia'   },
-        { label: 'Pagos',       icon: 'pi-wallet',    routerLink: '/padre/pagos'        },
+        { label: 'Pagos',        icon: 'pi-wallet',    routerLink: '/padre/pagos'        },
+        { label: 'Comunicados', icon: 'pi-megaphone', routerLink: '/padre/comunicados'  },
         { label: 'Chat',        icon: 'pi-comments',  routerLink: '/padre/chat'         }
       ];
     }
@@ -201,7 +210,8 @@ export class LayoutComponent {
         { label: 'Mis Cursos', icon: 'pi-book', routerLink: '/estudiante/cursos' },
         { label: 'Tareas', icon: 'pi-file', routerLink: '/estudiante/tareas' },
         { label: 'Calendario', icon: 'pi-calendar', routerLink: '/estudiante/calendario' },
-        { label: 'Mis Notas', icon: 'pi-chart-bar', routerLink: '/estudiante/notas' }
+        { label: 'Mis Notas',    icon: 'pi-chart-bar', routerLink: '/estudiante/notas'        },
+        { label: 'Comunicados', icon: 'pi-megaphone', routerLink: '/estudiante/comunicados'  }
       ];
     }
 
@@ -235,7 +245,11 @@ export class LayoutComponent {
     if (url.includes('/profesor/alumnos')) return 'Mis Alumnos';
     if (url.includes('/profesor/calendario')) return 'Calendario';
     if (url.includes('/profesor/notas')) return 'Registro de Notas';
+    if (url.includes('comunicados')) return 'Comunicados';
+    if (url.includes('/director/horarios')) return 'Gestión de Horarios';
+    if (url.includes('/director/anios-lectivos')) return 'Gestión de Años Lectivos';
     if (url.includes('/director/calendario')) return 'Calendario Institucional';
+    if (url.includes('/profesor/horarios')) return 'Mis Horarios';
     if (url.includes('/padre/hijos')) return 'Mis Hijos';
     if (url.includes('/padre/calificaciones')) return 'Notas de mis Hijos';
     if (url.includes('/padre/asistencia')) return 'Asistencia de mis Hijos';
@@ -267,6 +281,7 @@ export class LayoutComponent {
   }
 
   logout(): void {
+    this.notifSvc.desconectar();
     this.authService.logout();
     this.router.navigate(['/auth/login']);
   }

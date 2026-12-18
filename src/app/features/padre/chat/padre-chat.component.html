@@ -6,11 +6,11 @@
   <aside class="chat-sidebar">
     <div class="sidebar-header">
       <h4>Conversaciones</h4>
-      <p-button icon="pi pi-plus" [text]="true" size="small" pTooltip="Nueva conversación" (onClick)="showNewChat = !showNewChat" />
+      <p-button icon="pi pi-plus" [text]="true" size="small" pTooltip="Nueva conversación" (onClick)="showNewChat.set(!showNewChat())" />
     </div>
 
     <!-- Panel nuevo chat -->
-    <div class="new-chat-panel" *ngIf="showNewChat">
+    <div class="new-chat-panel" *ngIf="showNewChat()">
       <p class="panel-label">Iniciar chat con un profesor</p>
       <div
         class="profesor-item"
@@ -89,13 +89,14 @@
           pInputText
           type="text"
           placeholder="Escribí tu mensaje..."
-          [(ngModel)]="nuevoMensaje"
+          [ngModel]="nuevoMensaje()"
+          (ngModelChange)="nuevoMensaje.set($event)"
           (keyup.enter)="send()"
           [disabled]="sending()" />
         <p-button
           icon="pi pi-send"
           [loading]="sending()"
-          [disabled]="!nuevoMensaje.trim()"
+          [disabled]="!nuevoMensaje().trim()"
           (onClick)="send()" />
       </div>
     </ng-container>

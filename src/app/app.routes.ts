@@ -97,6 +97,24 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['director'] }
       },
+      {
+        path: 'director/anios-lectivos',
+        loadComponent: () => import('./features/director/anios-lectivos/anios-lectivos.component').then(m => m.AniosLectivosComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['director'] }
+      },
+      {
+        path: 'director/horarios',
+        loadComponent: () => import('./features/director/horarios/horarios.component').then(m => m.DirectorHorariosComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['director'] }
+      },
+      {
+        path: 'director/comunicados',
+        loadComponent: () => import('./features/comunicados/comunicados.component').then(m => m.ComunicadosComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['director'] }
+      },
 
       // Rutas Profesor
       {
@@ -120,6 +138,18 @@ export const routes: Routes = [
       {
         path: 'profesor/alumnos',
         loadComponent: () => import('./features/profesor/alumnos/alumnos.component').then(m => m.AlumnosComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['profesor'] }
+      },
+      {
+        path: 'profesor/horarios',
+        loadComponent: () => import('./features/profesor/horarios/horarios.component').then(m => m.ProfesorHorariosComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['profesor'] }
+      },
+      {
+        path: 'profesor/comunicados',
+        loadComponent: () => import('./features/comunicados/comunicados.component').then(m => m.ComunicadosComponent),
         canActivate: [roleGuard],
         data: { roles: ['profesor'] }
       },
@@ -168,6 +198,12 @@ export const routes: Routes = [
         data: { roles: ['padre'] }
       },
       {
+        path: 'padre/comunicados',
+        loadComponent: () => import('./features/comunicados/comunicados.component').then(m => m.ComunicadosComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['padre'] }
+      },
+      {
         path: 'padre/chat',
         loadComponent: () => import('./features/padre/chat/padre-chat.component').then(m => m.PadreChatComponent),
         canActivate: [roleGuard],
@@ -204,8 +240,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/estudiante/notas/estudiante-notas.component').then(m => m.EstudianteNotasComponent),
         canActivate: [roleGuard],
         data: { roles: ['estudiante'] }
+      },
+      {
+        path: 'estudiante/comunicados',
+        loadComponent: () => import('./features/comunicados/comunicados.component').then(m => m.ComunicadosComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['estudiante'] }
       }
     ]
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./features/auth/components/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
   },
   {
     path: '**',

@@ -5,7 +5,12 @@
       <p class="subtitle">Análisis detallado de rendimiento y finanzas</p>
     </div>
     <div class="actions">
-      <p-button label="Generar PDF" icon="pi pi-file-pdf" severity="danger" />
+      <p-button
+        label="Generar PDF"
+        icon="pi pi-file-pdf"
+        severity="danger"
+        [loading]="exportando()"
+        (click)="exportarPdf()" />
       <p-button label="Descargar Excel" icon="pi pi-file-excel" severity="success" />
     </div>
   </div>

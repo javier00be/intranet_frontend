@@ -21,13 +21,13 @@ import { EstudianteService, EstudianteDTO } from '../../../core/services/estudia
       <div class="filter-bar">
         <p-select
           [options]="cursoOptions()"
-          [(ngModel)]="selectedCursoId"
+          [ngModel]="selectedCursoId()"
+          (ngModelChange)="selectedCursoId.set($event); onCursoChange()"
           optionLabel="label"
           optionValue="value"
           placeholder="Seleccioná un curso"
-          [style]="{ minWidth: '320px' }"
-          (onChange)="onCursoChange()" />
-        <span *ngIf="selectedCursoId" class="alumno-count">
+          [style]="{ minWidth: '320px' }" />
+        <span *ngIf="selectedCursoId()" class="alumno-count">
           {{ estudiantes().length }} alumno{{ estudiantes().length !== 1 ? 's' : '' }}
         </span>
       </div>
@@ -37,7 +37,7 @@ import { EstudianteService, EstudianteDTO } from '../../../core/services/estudia
       </div>
 
       <p-table
-        *ngIf="!loadingStudents() && selectedCursoId"
+        *ngIf="!loadingStudents() && selectedCursoId()"
         [value]="estudiantes()"
         [rows]="30"
         [paginator]="estudiantes().length > 30"
@@ -62,7 +62,7 @@ import { EstudianteService, EstudianteDTO } from '../../../core/services/estudia
                 icon="pi pi-pencil"
                 size="small"
                 [routerLink]="['/profesor/notas']"
-                [queryParams]="{ curso: selectedCursoId, estudiante: e.id }" />
+                [queryParams]="{ curso: selectedCursoId(), estudiante: e.id }" />
             </td>
           </tr>
         </ng-template>
@@ -75,7 +75,7 @@ import { EstudianteService, EstudianteDTO } from '../../../core/services/estudia
         </ng-template>
       </p-table>
 
-      <div *ngIf="!selectedCursoId && !loadingStudents()" class="select-prompt">
+      <div *ngIf="!selectedCursoId() && !loadingStudents()" class="select-prompt">
         <i class="pi pi-users"></i>
         <p>Seleccioná un curso para ver los alumnos</p>
       </div>
@@ -101,7 +101,7 @@ export class AlumnosComponent implements OnInit {
   cursos = signal<Curso[]>([]);
   estudiantes = signal<EstudianteDTO[]>([]);
   loadingStudents = signal(false);
-  selectedCursoId: number | null = null;
+  selectedCursoId = signal<number | null>(null);
 
   cursoOptions = computed(() =>
     this.cursos().map(c => ({
@@ -115,7 +115,7 @@ export class AlumnosComponent implements OnInit {
       this.cursos.set(cursos);
       const param = this.route.snapshot.queryParamMap.get('curso');
       if (param) {
-        this.selectedCursoId = Number(param);
+        this.selectedCursoId.set(Number(param));
         this.loadStudents();
       }
     });
@@ -127,8 +127,8 @@ export class AlumnosComponent implements OnInit {
   }
 
   private loadStudents(): void {
-    if (!this.selectedCursoId) return;
-    const curso = this.cursos().find(c => c.id === this.selectedCursoId);
+    if (!this.selectedCursoId()) return;
+    const curso = this.cursos().find(c => c.id === this.selectedCursoId());
     if (!curso) return;
 
     this.loadingStudents.set(true);

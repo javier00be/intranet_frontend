@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal , ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -40,8 +40,8 @@ export class PadrePagosComponent implements OnInit {
 
   showComprobanteDialog = signal(false);
   comprobanteTarget = signal<MensualidadDTO | null>(null);
-  comprobanteNro = '';
-  comprobanteUrl = '';
+  comprobanteNro = signal('');
+  comprobanteUrl = signal('');
   savingComprobante = signal(false);
 
   ngOnInit() {
@@ -85,26 +85,26 @@ export class PadrePagosComponent implements OnInit {
     return map[m] ?? m;
   }
 
-  get totalPendiente(): number {
-    return this.mensualidades().filter(m => m.estadoPago !== 'PAGADO').reduce((acc, m) => acc + (m.monto ?? 0), 0);
-  }
+  totalPendiente = computed(() =>
+    this.mensualidades().filter(m => m.estadoPago !== 'PAGADO').reduce((acc, m) => acc + (m.monto ?? 0), 0)
+  );
 
   abrirComprobante(m: MensualidadDTO) {
     this.comprobanteTarget.set(m);
-    this.comprobanteNro = m.nroTransaccion ?? '';
-    this.comprobanteUrl = m.comprobanteUrl ?? '';
+    this.comprobanteNro.set(m.nroTransaccion ?? '');
+    this.comprobanteUrl.set(m.comprobanteUrl ?? '');
     this.showComprobanteDialog.set(true);
   }
 
-  get comprobanteValido(): boolean {
-    return this.comprobanteNro.trim().length > 0 || this.comprobanteUrl.trim().length > 0;
-  }
+  comprobanteValido = computed(() =>
+    this.comprobanteNro().trim().length > 0 || this.comprobanteUrl().trim().length > 0
+  );
 
   enviarComprobante() {
     const m = this.comprobanteTarget();
-    if (!m || !this.comprobanteValido) return;
+    if (!m || !this.comprobanteValido()) return;
     this.savingComprobante.set(true);
-    this.mensualidadService.subirComprobante(m.id, this.comprobanteNro.trim(), this.comprobanteUrl.trim() || undefined).subscribe({
+    this.mensualidadService.subirComprobante(m.id, this.comprobanteNro().trim(), this.comprobanteUrl().trim() || undefined).subscribe({
       next: (updated) => {
         this.mensualidades.update(list => list.map(x => x.id === updated.id ? updated : x));
         this.showComprobanteDialog.set(false);

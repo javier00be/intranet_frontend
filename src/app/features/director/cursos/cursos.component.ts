@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule, ButtonSeverity } from 'primeng/button';
@@ -49,11 +49,11 @@ export class DirectorCursosComponent implements OnInit {
   cursos = signal<Curso[]>([]);
   activeNivel = signal<NivelEducativo>('INICIAL');
   searchTerm = signal('');
-  showModal = false;
-  showConfirm = false;
-  editingCurso: Curso | null = null;
-  pendingCurso: Curso | null = null;
-  pendingAction: 'desactivar' | 'reactivar' = 'desactivar';
+  showModal = signal(false);
+  showConfirm = signal(false);
+  editingCurso = signal<Curso | null>(null);
+  pendingCurso = signal<Curso | null>(null);
+  pendingAction = signal<'desactivar' | 'reactivar'>('desactivar');
   anioActual = new Date().getFullYear();
 
   ngOnInit() { this.loadCursos(); }
@@ -89,15 +89,15 @@ export class DirectorCursosComponent implements OnInit {
     );
   }
 
-  openCreate() { this.editingCurso = null; this.showModal = true; }
-  openEdit(curso: Curso) { this.editingCurso = { ...curso }; this.showModal = true; }
+  openCreate() { this.editingCurso.set(null); this.showModal.set(true); }
+  openEdit(curso: Curso) { this.editingCurso.set({ ...curso }); this.showModal.set(true); }
 
   onSave(curso: Curso) {
     const op = curso.id ? this.cursoService.update(curso.id, curso) : this.cursoService.create(curso);
     op.subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: curso.id ? 'Curso actualizado' : 'Curso creado' });
-        this.showModal = false;
+        this.showModal.set(false);
         this.loadCursos();
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar el curso' })
@@ -105,27 +105,27 @@ export class DirectorCursosComponent implements OnInit {
   }
 
   onToggleActivo(curso: Curso) {
-    this.pendingCurso = curso;
-    this.pendingAction = curso.activo !== false ? 'desactivar' : 'reactivar';
-    this.showConfirm = true;
+    this.pendingCurso.set(curso);
+    this.pendingAction.set(curso.activo !== false ? 'desactivar' : 'reactivar');
+    this.showConfirm.set(true);
   }
 
   executeAction() {
-    if (!this.pendingCurso?.id) return;
-    const op = this.pendingAction === 'desactivar'
-      ? this.cursoService.delete(this.pendingCurso.id)
-      : this.cursoService.reactivate(this.pendingCurso.id);
+    if (!this.pendingCurso()?.id) return;
+    const op = this.pendingAction() === 'desactivar'
+      ? this.cursoService.delete(this.pendingCurso()!.id!)
+      : this.cursoService.reactivate(this.pendingCurso()!.id!);
     op.subscribe({
       next: () => {
-        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: `Curso ${this.pendingAction === 'desactivar' ? 'desactivado' : 'reactivado'}` });
-        this.pendingCurso = null;
+        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: `Curso ${this.pendingAction() === 'desactivar' ? 'desactivado' : 'reactivado'}` });
+        this.pendingCurso.set(null);
         this.loadCursos();
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo completar la acción' })
     });
   }
 
-  get confirmSev(): ButtonSeverity { return this.pendingAction === 'desactivar' ? 'danger' : 'success'; }
+  get confirmSev(): ButtonSeverity { return this.pendingAction() === 'desactivar' ? 'danger' : 'success'; }
 
   nivelColor(nivel: string): string { return ({ INICIAL: '#d97706', PRIMARIA: '#6366f1', SECUNDARIA: '#059669' } as any)[nivel] ?? '#6b7280'; }
   nivelLabel(nivel: string): string { return ({ INICIAL: 'Inicial', PRIMARIA: 'Primaria', SECUNDARIA: 'Secundaria' } as any)[nivel] ?? nivel; }
