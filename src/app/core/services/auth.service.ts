@@ -105,51 +105,6 @@ export class AuthService {
     }
   }
 
-  async register(data: {
-    email: string;
-    password: string;
-    nombre: string;
-    apellido: string;
-    rol?: 'estudiante' | 'profesor';
-  }): Promise<RegisterResponse> {
-    this.loading.set(true);
-
-    try {
-      const response = await firstValueFrom(this.http.post<BackendAuthResponse>(`${API_URL}/api/auth/register`, {
-        email: data.email,
-        password: data.password,
-        nombre: data.nombre,
-        apellido: data.apellido,
-        rol: data.rol?.toUpperCase() || 'ESTUDIANTE'
-      }));
-
-      if (response?.success && response.token && response.user) {
-        const user: User = {
-          id: response.user.id,
-          email: response.user.email,
-          nombre: response.user.nombre,
-          apellido: response.user.apellido,
-          rol: mapRole(response.user.rol),
-          avatar: response.user.avatar
-        };
-
-        this.jwtService.setToken(response.token);
-        this.jwtService.setUser(user);
-        this.currentUser.set(user);
-        this.isAuthenticated.set(true);
-        this.loading.set(false);
-
-        return { success: true, message: 'Usuario registrado exitosamente' };
-      }
-
-      this.loading.set(false);
-      return { success: false, message: response?.message || 'Error al registrar' };
-    } catch (error: any) {
-      this.loading.set(false);
-      return { success: false, message: error.error?.message || 'Error de conexión' };
-    }
-  }
-
   logout(): void {
     this.jwtService.removeToken();
     this.currentUser.set(null);
@@ -190,7 +145,7 @@ export class AuthService {
     rol: 'PROFESOR' | 'PADRE';
   }): Promise<{success: boolean; userId?: number; message?: string}> {
     try {
-      const response = await firstValueFrom(this.http.post<BackendAuthResponse>(`${API_URL}/api/auth/register`, {
+      const response = await firstValueFrom(this.http.post<BackendAuthResponse>(`${API_URL}/api/usuarios`, {
         email: data.email,
         password: data.password,
         nombre: data.nombre,

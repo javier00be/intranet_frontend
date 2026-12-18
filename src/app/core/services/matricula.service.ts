@@ -45,6 +45,18 @@ export interface MatriculaDTO {
   estudianteNombre: string;
 }
 
+/** Rematrícula: el mismo alumno (misma cuenta) pasa a un nuevo año y grado. */
+export interface RematriculaRequest {
+  estudianteId: number;
+  anio: number;
+  nivel: string;
+  grado: number;
+  seccion?: string;
+  montoMatricula: number;
+  montoMensualidad: number;
+  diaPago?: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MatriculaService {
   private http = inject(HttpClient);
@@ -60,6 +72,10 @@ export class MatriculaService {
 
   crear(request: MatriculaCreateRequest): Observable<MatriculaDTO[]> {
     return this.http.post<MatriculaDTO[]>(this.apiUrl, request);
+  }
+
+  rematricular(request: RematriculaRequest): Observable<MatriculaDTO> {
+    return this.http.post<MatriculaDTO>(`${this.apiUrl}/rematricula`, request);
   }
 
   pagar(id: number): Observable<MatriculaDTO> {
