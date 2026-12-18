@@ -10,6 +10,7 @@ import { MessageModule } from 'primeng/message';
 import { DividerModule } from 'primeng/divider';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { AuthService } from '../../../../core/services/auth.service';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +37,9 @@ export class LoginComponent {
   email    = signal('');
   password = signal('');
   error    = signal('');
+
+  /** Las cuentas de prueba solo se muestran fuera de producción. */
+  readonly mostrarCuentasDemo = !environment.production;
 
   async onLogin(): Promise<void> {
     if (!this.email() || !this.password()) {

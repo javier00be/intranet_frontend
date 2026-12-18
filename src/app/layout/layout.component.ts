@@ -164,24 +164,44 @@ export class LayoutComponent {
     
     if (rol === 'director') {
       return [
-        { label: 'Dashboard',   icon: 'pi-home',           routerLink: '/director/dashboard'   },
-        { label: 'Matrículas', icon: 'pi-graduation-cap', routerLink: '/director/matriculas'  },
-        { label: 'Pagos',      icon: 'pi-wallet',         routerLink: '/director/pagos'       },
-        { label: 'Cursos',     icon: 'pi-book',           routerLink: '/director/cursos'      },
-        { label: 'Profesores', icon: 'pi-users',          routerLink: '/director/profesores'  },
-        { label: 'Padres',     icon: 'pi-heart',          routerLink: '/director/padres'      },
-        { label: 'Estudiantes', icon: 'pi-graduation-cap', routerLink: '/director/estudiantes' },
-        { label: 'Reportes',      icon: 'pi-chart-bar',      routerLink: '/director/reportes'       },
-        { label: 'Comunicados',   icon: 'pi-megaphone',      routerLink: '/director/comunicados'    },
-        { label: 'Horarios',      icon: 'pi-clock',          routerLink: '/director/horarios'       },
-        { label: 'Años Lectivos', icon: 'pi-calendar-plus', routerLink: '/director/anios-lectivos' },
-        { label: 'Calendario',    icon: 'pi-calendar',       routerLink: '/director/calendario'    }
+        { label: 'Inicio', icon: 'pi-home', routerLink: '/director/dashboard' },
+        {
+          label: 'Gestión escolar', icon: 'pi-building',
+          items: [
+            { label: 'Matrículas',  icon: 'pi-graduation-cap', routerLink: '/director/matriculas'  },
+            { label: 'Estudiantes', icon: 'pi-id-card',        routerLink: '/director/estudiantes' },
+            { label: 'Padres',      icon: 'pi-heart',          routerLink: '/director/padres'      },
+            { label: 'Profesores',  icon: 'pi-users',          routerLink: '/director/profesores'  },
+            { label: 'Cursos',      icon: 'pi-book',           routerLink: '/director/cursos'      }
+          ]
+        },
+        {
+          label: 'Finanzas', icon: 'pi-wallet',
+          items: [
+            { label: 'Pagos',    icon: 'pi-wallet',    routerLink: '/director/pagos'    },
+            { label: 'Reportes', icon: 'pi-chart-bar', routerLink: '/director/reportes' }
+          ]
+        },
+        {
+          label: 'Comunicación', icon: 'pi-megaphone',
+          items: [
+            { label: 'Comunicados', icon: 'pi-megaphone', routerLink: '/director/comunicados' },
+            { label: 'Calendario',  icon: 'pi-calendar',  routerLink: '/director/calendario'  }
+          ]
+        },
+        {
+          label: 'Configuración', icon: 'pi-cog',
+          items: [
+            { label: 'Horarios',      icon: 'pi-clock',         routerLink: '/director/horarios'       },
+            { label: 'Años lectivos', icon: 'pi-calendar-plus', routerLink: '/director/anios-lectivos' }
+          ]
+        }
       ];
     }
     
     if (rol === 'profesor') {
       return [
-        { label: 'Dashboard',  icon: 'pi-home',      routerLink: '/profesor/dashboard'  },
+        { label: 'Inicio',     icon: 'pi-home',      routerLink: '/profesor/dashboard'  },
         { label: 'Mis Cursos', icon: 'pi-book',       routerLink: '/profesor/cursos'     },
         { label: 'Alumnos',    icon: 'pi-users',      routerLink: '/profesor/alumnos'    },
         { label: 'Notas',        icon: 'pi-chart-bar',  routerLink: '/profesor/notas'        },
@@ -194,7 +214,7 @@ export class LayoutComponent {
     
     if (rol === 'padre') {
       return [
-        { label: 'Dashboard',   icon: 'pi-home',      routerLink: '/padre/dashboard'    },
+        { label: 'Inicio',      icon: 'pi-home',      routerLink: '/padre/dashboard'    },
         { label: 'Mis Hijos',   icon: 'pi-users',     routerLink: '/padre/hijos'        },
         { label: 'Calificaciones', icon: 'pi-star',   routerLink: '/padre/calificaciones' },
         { label: 'Asistencia',  icon: 'pi-calendar',  routerLink: '/padre/asistencia'   },
@@ -206,7 +226,7 @@ export class LayoutComponent {
 
     if (rol === 'estudiante') {
       return [
-        { label: 'Dashboard', icon: 'pi-home', routerLink: '/dashboard' },
+        { label: 'Inicio', icon: 'pi-home', routerLink: '/dashboard' },
         { label: 'Mis Cursos', icon: 'pi-book', routerLink: '/estudiante/cursos' },
         { label: 'Tareas', icon: 'pi-file', routerLink: '/estudiante/tareas' },
         { label: 'Calendario', icon: 'pi-calendar', routerLink: '/estudiante/calendario' },
@@ -230,7 +250,7 @@ export class LayoutComponent {
         padre: 'Panel del Padre',
         estudiante: 'Panel del Estudiante'
       };
-      return labels[rol] ?? 'Dashboard';
+      return labels[rol] ?? 'Inicio';
     }
     if (url.includes('matriculas')) return 'Matrículas';
     if (url.includes('pagos')) return 'Gestión de Pagos';

@@ -23,28 +23,26 @@ import { ButtonModule } from 'primeng/button';
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
       margin-bottom: 1.5rem;
     }
     .header-content h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
       margin: 0;
-      color: #111827;
+      color: var(--ink);
     }
     .header-content p {
-      color: #6b7280;
-      margin: 0.5rem 0 0;
+      color: var(--ink-3);
+      margin: 0.375rem 0 0;
     }
     .header-actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 0.5rem;
-    }
-
-    :host-context(.dark-mode) .header-content h1 {
-      color: #f9fafb;
-    }
-    :host-context(.dark-mode) .header-content p {
-      color: #9ca3af;
     }
   `]
 })

@@ -11,6 +11,7 @@
     </div>
 
     <div class="login-tagline">
+      <span class="login-eyebrow">Intranet escolar</span>
       <h1>
         Una comunidad <em>educativa</em> conectada.
       </h1>
@@ -18,6 +19,13 @@
         Estudiantes, profesores, padres y administración en un solo lugar.
         Bienvenido a la intranet de Albert Einstein.
       </p>
+
+      <ul class="login-features">
+        <li><i class="pi pi-id-card"></i><span>Matrículas y rematrículas en pocos pasos</span></li>
+        <li><i class="pi pi-chart-bar"></i><span>Notas del 0 al 20 y asistencia al día</span></li>
+        <li><i class="pi pi-wallet"></i><span>Pensiones y pagos claros para cada familia</span></li>
+        <li><i class="pi pi-megaphone"></i><span>Comunicados y calendario para todo el colegio</span></li>
+      </ul>
     </div>
 
     <div class="login-meta">
@@ -77,24 +85,28 @@
         styleClass="w-full login-btn"
         size="large" />
 
-      <p-divider align="center">
-        <span class="divider-text">Cuentas de prueba</span>
-      </p-divider>
+      @if (mostrarCuentasDemo) {
+        <p-divider align="center">
+          <span class="divider-text">Cuentas de prueba</span>
+        </p-divider>
 
-      <div class="demo-accounts">
-        <div class="demo-account">
-          <span class="role">Director:</span>
-          <span class="credentials">director&#64;escuela.com / director123</span>
+        <div class="demo-accounts">
+          <div class="demo-account">
+            <span class="role">Director:</span>
+            <span class="credentials">director&#64;escuela.com / director123</span>
+          </div>
+          <div class="demo-account">
+            <span class="role">Profesor:</span>
+            <span class="credentials">profesor&#64;escuela.com / profesor123</span>
+          </div>
+          <div class="demo-account">
+            <span class="role">Estudiante:</span>
+            <span class="credentials">estudiante&#64;escuela.com / estudiante123</span>
+          </div>
         </div>
-        <div class="demo-account">
-          <span class="role">Profesor:</span>
-          <span class="credentials">profesor&#64;escuela.com / profesor123</span>
-        </div>
-        <div class="demo-account">
-          <span class="role">Estudiante:</span>
-          <span class="credentials">estudiante&#64;escuela.com / estudiante123</span>
-        </div>
-      </div>
+      }
+
+      <p class="login-secure"><i class="pi pi-lock"></i> Conexión segura · Solo personal y familias del colegio</p>
     </div>
   </div>
 
