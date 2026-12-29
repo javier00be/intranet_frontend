@@ -1,13 +1,13 @@
 // Escribe la URL del backend en environment.prod.ts antes del build.
-// Uso: API_URL=https://mi-backend.onrender.com node scripts/set-api-url.mjs
+// Uso: API_URL=https://mi-backend.up.railway.app node scripts/set-api-url.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const file = 'src/environments/environment.prod.ts';
 const apiUrl = (process.env.API_URL || '').trim().replace(/\/+$/, '');
 
 if (!apiUrl) {
-  if (process.env.NETLIFY) {
-    console.error('Falta la variable API_URL con la dirección del backend (por ejemplo https://mi-backend.onrender.com).');
+  if (process.env.NETLIFY || process.env.CF_PAGES) {
+    console.error('Falta la variable API_URL con la dirección del backend (por ejemplo https://mi-backend.up.railway.app).');
     process.exit(1);
   }
   console.log('API_URL no está definida: se deja environment.prod.ts como está.');
