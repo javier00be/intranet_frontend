@@ -12,17 +12,7 @@
   </div>
 
   @if (loading()) {
-    <div class="skeleton-table">
-      @for (i of [1,2,3,4,5]; track i) {
-        <div class="skeleton-row">
-          <p-skeleton height="1rem" width="25%" />
-          <p-skeleton height="1rem" width="12%" />
-          <p-skeleton height="1rem" width="10%" />
-          <p-skeleton height="1rem" width="10%" />
-          <p-skeleton height="1rem" width="10%" />
-        </div>
-      }
-    </div>
+    <div class="table-skeleton-card"><app-table-skeleton [filas]="6" [columnas]="[22,12,10,10,8,10,10]" [avatar]="true" /></div>
   } @else if (matriculas().length === 0) {
     <div class="empty-state">
       <i class="pi pi-graduation-cap"></i>

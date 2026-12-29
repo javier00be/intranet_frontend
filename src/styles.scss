@@ -1078,15 +1078,36 @@ html.dark-mode .sidebar { background: #0c1f19 !important; border-right: 1px soli
   min-height: 60px;
 }
 .page-title { font-family: var(--font-ui); font-weight: 600 !important; letter-spacing: -0.01em; font-size: 16px !important; }
-.topbar-search { background: var(--bg) !important; border-radius: 6px !important; border-color: var(--line) !important; }
-.topbar-search:focus-within { border-color: var(--accent) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent) !important; }
+/* Buscador: un botón que abre la búsqueda (también con Ctrl K / ⌘K) */
+.topbar-search {
+  display: inline-flex !important; align-items: center; gap: 8px;
+  width: 260px; height: 36px; padding: 0 6px 0 12px !important;
+  background: var(--bg-2) !important; border: 1px solid var(--line) !important; border-radius: 6px !important;
+  color: var(--ink-3); font: inherit; font-size: 13.5px; cursor: pointer; text-align: left;
+  box-shadow: none !important; transition: border-color .15s, background .15s;
+}
+.topbar-search:hover { border-color: var(--line-2) !important; background: var(--bg) !important; }
+.topbar-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topbar-search i { color: var(--ink-3); font-size: 13px; }
+.topbar-search-text { flex: 1; color: var(--ink-3); }
+.topbar-kbd {
+  display: inline-flex !important; align-items: center; height: 22px; padding: 0 6px !important;
+  font-family: var(--font-ui) !important; font-size: 11px !important; font-weight: 500; line-height: 1;
+  white-space: nowrap; color: var(--ink-3); background: var(--bg) !important;
+  border: 1px solid var(--line) !important; border-radius: 4px !important; margin: 0 !important;
+}
+@media (max-width: 768px) {
+  .topbar-search { width: 40px; height: 40px; padding: 0 !important; justify-content: center; background: transparent !important; border-color: transparent !important; }
+  .topbar-search i { font-size: 16px; color: var(--ink-2); }
+  .topbar-search-text, .topbar-kbd { display: none !important; }
+}
 .icon-btn { border-radius: 6px !important; }
 
 .content { padding: 24px clamp(16px, 3vw, 32px) !important; max-width: 1440px; width: 100%; margin: 0 auto; }
 html:not(.dark-mode) .content { background: var(--bg-2); }
 
 /* ---------- Tarjetas ---------- */
-.p-card, .card, .table-card, .stat-card {
+.p-card, .card, .stat-card {
   border-radius: var(--card-radius) !important;
   border: 1px solid var(--card-border) !important;
   box-shadow: var(--card-shadow) !important;
@@ -1239,21 +1260,99 @@ html.dark-mode .stat-icon-wrapper { background: var(--bg-3) !important; }
   .app-form .form-footer { padding-inline: 16px; }
 }
 
-/* ---------- Tablas ---------- */
+/* ---------- Tablas: siempre dentro de una tarjeta ---------- */
+.content .p-datatable {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+}
+/* Si la tabla ya vive dentro de una tarjeta, no se dibuja un segundo borde */
+.data-card .p-datatable, .p-card .p-datatable, .table-card .p-datatable, .table-container .p-datatable {
+  border: 0; border-radius: 0; box-shadow: none;
+}
+.table-card, .table-container {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--card-radius) !important;
+  box-shadow: var(--card-shadow) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.p-card:has(.p-datatable) .p-card-body { padding: 0 !important; }
+.p-card:has(.p-datatable) .p-card-title { padding: 16px 16px 0; }
+.p-datatable .p-datatable-table { width: 100%; border-collapse: separate; border-spacing: 0; }
 .p-datatable .p-datatable-thead > tr > th {
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   text-transform: none;
   letter-spacing: 0;
   font-weight: 500 !important;
   color: var(--ink-3) !important;
-  background: transparent !important;
+  background: var(--bg-2) !important;
   border-bottom: 1px solid var(--line) !important;
-  padding-top: 12px !important; padding-bottom: 12px !important;
+  padding: 11px 16px !important;
+  white-space: nowrap;
 }
-.p-datatable .p-datatable-tbody > tr > td { border-bottom: 1px solid var(--line) !important; }
-.p-datatable .p-datatable-tbody > tr { transition: background .12s; }
+.p-datatable .p-datatable-tbody > tr > td {
+  border-bottom: 1px solid var(--line) !important;
+  padding: 12px 16px !important;
+  background: transparent !important;
+  vertical-align: middle;
+}
+.p-datatable .p-datatable-tbody > tr:last-child > td { border-bottom: 0 !important; }
+.p-datatable .p-datatable-tbody > tr { background: transparent !important; transition: background .12s; }
+.p-datatable .p-datatable-tbody > tr:nth-child(even) { background: transparent !important; }
 .p-datatable .p-datatable-tbody > tr:hover > td { background: var(--bg-2) !important; }
 .dark-mode .p-datatable .p-datatable-tbody > tr:hover > td { background: var(--bg-3) !important; }
+.p-datatable .p-datatable-emptymessage td { text-align: center; color: var(--ink-3); padding: 40px 16px !important; }
+/* Paginación en el pie de la tarjeta */
+.p-datatable .p-paginator, .p-datatable .p-paginator-bottom {
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: var(--card-bg) !important;
+  padding: 8px 12px !important;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.p-paginator .p-paginator-page, .p-paginator .p-paginator-first, .p-paginator .p-paginator-prev,
+.p-paginator .p-paginator-next, .p-paginator .p-paginator-last {
+  min-width: 32px !important; height: 32px !important; border-radius: 6px !important; font-size: 13px;
+}
+.p-paginator .p-paginator-page.p-paginator-page-selected { background: var(--accent) !important; color: #fff !important; }
+.p-paginator .p-paginator-current { font-size: 12.5px; color: var(--ink-3); margin-right: auto; }
+
+/* Tarjeta de datos con barra de título y buscador */
+.data-card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+.data-card-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 14px 16px; border-bottom: 1px solid var(--line);
+}
+.data-card-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.data-card-title h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.data-card-count {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px;
+  background: var(--bg-3); color: var(--ink-3); font-size: 12px; font-weight: 600;
+}
+.data-search {
+  display: flex; align-items: center; gap: 8px; width: 280px; max-width: 100%;
+  height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+  transition: border-color .15s, box-shadow .15s; cursor: text;
+}
+.data-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+.data-search i { color: var(--ink-3); font-size: 13px; }
+.data-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; color: var(--ink); }
+.data-search input::placeholder { color: var(--ink-4); }
+@media (max-width: 640px) {
+  .data-card-header { padding: 12px; }
+  .data-search { width: 100%; }
+}
 
 /* ---------- Etiquetas ---------- */
 .p-tag { border-radius: 999px !important; font-weight: 600 !important; padding: .15rem .6rem !important; font-size: 11.5px !important; }
@@ -1294,12 +1393,28 @@ html.dark-mode .stat-icon-wrapper { background: var(--bg-3) !important; }
 .login-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--bg); }
 .login-left {
   order: 2;
-  background: var(--g-800);
+  background-color: var(--g-800);
+  background-image: url('/img/colegio-fachada.jpg');
+  background-image: image-set(url('/img/colegio-fachada.webp') type('image/webp'), url('/img/colegio-fachada.jpg') type('image/jpeg'));
+  background-size: cover;
+  background-position: center 30%;
   padding: 40px;
   justify-content: flex-end;
 }
-html.dark-mode .login-left { background: #0c1f19; }
-.login-left::before, .login-left::after { display: none; }
+html.dark-mode .login-left { background-color: #0c1f19; }
+/* Velo oscuro arriba y degradado abajo para que el texto se lea sobre la foto */
+.login-left::before {
+  display: block !important; content: ""; position: absolute; inset: 0; z-index: 1;
+  background: rgba(0,0,0,.18) !important; mask-image: none !important; -webkit-mask-image: none !important;
+  width: auto !important; height: auto !important; border-radius: 0 !important;
+}
+.login-left::after {
+  display: block !important; content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: auto; z-index: 1;
+  height: 70% !important; width: auto !important; border-radius: 0 !important;
+  background: linear-gradient(to top, rgba(2,20,15,.88) 0%, rgba(2,20,15,.55) 45%, transparent 100%) !important;
+}
+.login-brand, .login-tagline, .login-meta { position: relative; z-index: 2; }
+.login-brand { padding: 6px 10px 6px 6px; border-radius: 10px; background: rgba(0,0,0,.28); backdrop-filter: blur(6px); align-self: flex-start; }
 .login-brand { margin-bottom: auto; }
 .login-logo {
   width: 32px; height: 32px; font-size: 12px;
@@ -1402,6 +1517,7 @@ html.dark-mode .login-left { background: #0c1f19; }
   /* Tablas: se deslizan de lado en vez de aplastarse */
   .p-datatable-table-container, .p-datatable-wrapper, .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .p-datatable .p-datatable-table { min-width: 640px; }
+  .content .p-datatable { border-radius: var(--card-radius); }
   .p-datatable .p-datatable-thead > tr > th,
   .p-datatable .p-datatable-tbody > tr > td { padding: 10px 12px !important; white-space: nowrap; }
   .p-paginator { flex-wrap: wrap; justify-content: center; }
@@ -1481,3 +1597,20 @@ html.dark-mode .login-left { background: #0c1f19; }
 }
 html.dark-mode .p-button:not(.p-button-secondary):not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.p-button-danger):not(.p-button-icon-only) { color: var(--g-950) !important; }
 html.dark-mode .btn-primary { background: var(--g-400) !important; color: var(--g-950) !important; }
+
+/* Skeleton de tabla dentro de su tarjeta */
+.table-skeleton-card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+.data-card .table-skeleton-card { border: 0; border-radius: 0; box-shadow: none; }
+
+/* Escudo del colegio (PNG sin fondo) */
+.escudo { display: block; width: auto; object-fit: contain; flex-shrink: 0; }
+.escudo-sidebar { height: 40px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+.escudo-login { height: 44px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+.escudo-mark { height: 48px; }
+.lp-escudo { height: 42px; }

@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TableModule } from 'primeng/table';
@@ -17,7 +18,7 @@ import { EstudianteService, EstudianteDTO } from '../../../core/services/estudia
   selector: 'app-director-estudiantes',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, TableModule, ButtonModule,
+    TableSkeletonComponent, CommonModule, FormsModule, TableModule, ButtonModule,
     TagModule, AvatarModule, SkeletonModule, ToastModule, InputTextModule
   ],
   providers: [MessageService],

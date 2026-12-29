@@ -10,66 +10,76 @@
     </div>
   </div>
 
-  <p-card>
-    <div *ngIf="isLoading()" class="loading-box">
-      <p-progressspinner styleClass="w-16 h-16" strokeWidth="4" fill="transparent" animationDuration=".5s" />
+  <section class="data-card">
+    <div class="data-card-header">
+      <div class="data-card-title">
+        <h2>Padres de familia</h2>
+        <span class="data-card-count">{{ padresFiltrados().length }}</span>
+      </div>
+      <label class="data-search">
+        <i class="pi pi-search"></i>
+        <input type="search" placeholder="Buscar por nombre, correo o teléfono" aria-label="Buscar por nombre, correo o teléfono"
+          [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+      </label>
     </div>
-
-    <p-table
-      *ngIf="!isLoading()"
-      [value]="padres()"
-      [paginator]="true"
-      [rows]="10"
-      styleClass="p-datatable-striped">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>Padre / Madre</th>
-          <th>Teléfono</th>
-          <th>Hijos asignados</th>
-          <th>Acciones</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-padre>
-        <tr [class.row-inactivo]="padre.activo === false">
-          <td>
-            <div class="padre-cell">
-              <p-avatar [label]="getIniciales(padre)" shape="circle" size="large"
-                [style]="{'background-color': '#10b981', 'color': '#ffffff'}" />
-              <div class="padre-info">
-                <span class="padre-name">{{ padre.usuario?.nombre }} {{ padre.usuario?.apellido }}</span>
-                <span class="padre-email">{{ padre.usuario?.email }}</span>
-              </div>
-            </div>
-          </td>
-          <td>{{ padre.telefono }}</td>
-          <td>
-            <p-tag [value]="(padre.hijoIds?.length ?? 0) + ' hijo(s)'"
-              [severity]="(padre.hijoIds?.length ?? 0) > 0 ? 'success' : 'warn'" />
-          </td>
-          <td>
-            <div class="table-actions">
-              <p-button icon="pi pi-pencil" severity="secondary" rounded text
-                (click)="showEditDialog(padre)" pTooltip="Editar" />
-              <p-button icon="pi pi-link" severity="info" rounded text
-                (click)="showAsignarHijoDialog(padre)" pTooltip="Asignar hijo" />
-              @if (padre.activo !== false) {
-                <p-button icon="pi pi-ban" severity="danger" rounded text
-                  (click)="onToggleActivoPadre(padre)" pTooltip="Desactivar" />
-              } @else {
-                <p-button icon="pi pi-check-circle" severity="success" rounded text
-                  (click)="onToggleActivoPadre(padre)" pTooltip="Reactivar" />
-              }
-            </div>
-          </td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td colspan="4" class="text-center p-8">No se encontraron padres registrados.</td>
-        </tr>
-      </ng-template>
-    </p-table>
-  </p-card>
+    @if (isLoading()) {
+      <app-table-skeleton [columnas]="[34,18,22,14]" />
+    } @else {
+      <p-table
+            [value]="padresFiltrados()"
+            [paginator]="true"
+            [rows]="10"
+            [rowHover]="true">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Padre / Madre</th>
+                <th>Teléfono</th>
+                <th>Hijos asignados</th>
+                <th>Acciones</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-padre>
+              <tr [class.row-inactivo]="padre.activo === false">
+                <td>
+                  <div class="padre-cell">
+                    <p-avatar [label]="getIniciales(padre)" shape="circle" size="large"
+                      [style]="{'background-color': '#10b981', 'color': '#ffffff'}" />
+                    <div class="padre-info">
+                      <span class="padre-name">{{ padre.usuario?.nombre }} {{ padre.usuario?.apellido }}</span>
+                      <span class="padre-email">{{ padre.usuario?.email }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ padre.telefono }}</td>
+                <td>
+                  <p-tag [value]="(padre.hijoIds?.length ?? 0) + ' hijo(s)'"
+                    [severity]="(padre.hijoIds?.length ?? 0) > 0 ? 'success' : 'warn'" />
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <p-button icon="pi pi-pencil" severity="secondary" rounded text
+                      (click)="showEditDialog(padre)" pTooltip="Editar" />
+                    <p-button icon="pi pi-link" severity="info" rounded text
+                      (click)="showAsignarHijoDialog(padre)" pTooltip="Asignar hijo" />
+                    @if (padre.activo !== false) {
+                      <p-button icon="pi pi-ban" severity="danger" rounded text
+                        (click)="onToggleActivoPadre(padre)" pTooltip="Desactivar" />
+                    } @else {
+                      <p-button icon="pi pi-check-circle" severity="success" rounded text
+                        (click)="onToggleActivoPadre(padre)" pTooltip="Reactivar" />
+                    }
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="4" class="text-center p-8">No se encontraron padres registrados.</td>
+              </tr>
+            </ng-template>
+          </p-table>
+    }
+  </section>
 
   <!-- Modal confirmar desactivación -->
   <app-confirm-modal

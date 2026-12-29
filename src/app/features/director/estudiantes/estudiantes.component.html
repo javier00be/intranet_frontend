@@ -18,11 +18,7 @@
   </div>
 
   @if (loading()) {
-    <div class="skeleton-list">
-      @for (_ of [1,2,3,4,5,6]; track $index) {
-        <p-skeleton height="60px" borderRadius="12px" />
-      }
-    </div>
+    <div class="table-skeleton-card"><app-table-skeleton [filas]="6" [columnas]="[30,14,16,12,10]" [avatar]="true" /></div>
   } @else {
     <p-table
       [value]="filteredEstudiantes()"

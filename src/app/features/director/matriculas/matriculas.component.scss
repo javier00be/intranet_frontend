@@ -79,9 +79,13 @@
 .row-actions { display: flex; gap: 0.25rem; }
 
 .action-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  gap: 0;
+  flex-direction: row;
+  box-shadow: none;
+  border-radius: 6px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink-4);
@@ -162,3 +166,6 @@
 
 .text-center { text-align: center; }
 .p-8 { padding: 2rem; }
+
+.monto-cell { white-space: nowrap; }
+.grado-badge { white-space: nowrap; }

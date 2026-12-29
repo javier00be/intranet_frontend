@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule, ButtonSeverity } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
@@ -41,6 +42,9 @@ const NIVELES: NivelEducativo[] = ['INICIAL', 'PRIMARIA', 'SECUNDARIA'];
 export class DirectorCursosComponent implements OnInit {
   private cursoService = inject(CursoService);
   private messageService = inject(MessageService);
+  private route = inject(ActivatedRoute);
+  /** Curso que llegó desde el buscador general; al cargar se abre su nivel. */
+  private buscado: string | null = null;
 
   readonly GRADOS_POR_NIVEL = GRADOS_POR_NIVEL;
   readonly NIVELES = NIVELES;
@@ -56,12 +60,27 @@ export class DirectorCursosComponent implements OnInit {
   pendingAction = signal<'desactivar' | 'reactivar'>('desactivar');
   anioActual = new Date().getFullYear();
 
-  ngOnInit() { this.loadCursos(); }
+  ngOnInit() {
+    this.route.queryParamMap.subscribe(q => {
+      this.buscado = q.get('buscar');
+      if (this.buscado !== null) this.aplicarBusqueda();
+    });
+    this.loadCursos();
+  }
+
+  /** Abre el nivel del curso buscado y lo deja escrito en el buscador. */
+  private aplicarBusqueda() {
+    if (this.buscado === null) return;
+    const curso = this.cursos().find(c => c.nombre === this.buscado);
+    if (curso) this.activeNivel.set(curso.nivel);
+    this.searchTerm.set(this.buscado);
+    if (this.cursos().length) this.buscado = null;
+  }
 
   loadCursos() {
     this.loading.set(true);
     this.cursoService.getAll().subscribe({
-      next: (data) => { this.cursos.set(data); this.loading.set(false); },
+      next: (data) => { this.cursos.set(data); this.loading.set(false); this.aplicarBusqueda(); },
       error: () => {
         this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los cursos' });
         this.loading.set(false);

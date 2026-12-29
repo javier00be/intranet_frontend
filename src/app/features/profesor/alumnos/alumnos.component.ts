@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed , ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CardModule } from 'primeng/card';
@@ -14,7 +15,7 @@ import { EstudianteService, EstudianteDTO } from '../../../core/services/estudia
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-alumnos',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, CardModule, Select, TableModule, ButtonModule, SkeletonModule],
+  imports: [TableSkeletonComponent, CommonModule, RouterModule, FormsModule, CardModule, Select, TableModule, ButtonModule, SkeletonModule],
   template: `
     <div class="alumnos-container">
 
@@ -32,8 +33,8 @@ import { EstudianteService, EstudianteDTO } from '../../../core/services/estudia
         </span>
       </div>
 
-      <div *ngIf="loadingStudents()" class="loading">
-        <p-skeleton *ngFor="let _ of [1,2,3,4,5]" height="52px" styleClass="mb-2" />
+      <div *ngIf="loadingStudents()" class="table-skeleton-card">
+        <app-table-skeleton [filas]="5" [columnas]="[34,18,18,12]" />
       </div>
 
       <p-table

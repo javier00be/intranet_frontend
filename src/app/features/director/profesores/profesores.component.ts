@@ -1,12 +1,12 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
-import { CardModule } from 'primeng/card';
 import { ButtonModule, ButtonSeverity } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { AvatarModule } from 'primeng/avatar';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ToastModule } from 'primeng/toast';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TooltipModule } from 'primeng/tooltip';
@@ -24,8 +24,8 @@ import { forkJoin } from 'rxjs';
   selector: 'app-profesores',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, TableModule, CardModule, ButtonModule,
-    TagModule, AvatarModule, ProgressSpinnerModule, ToastModule,
+    TableSkeletonComponent, CommonModule, FormsModule, TableModule, ButtonModule,
+    TagModule, AvatarModule, ToastModule,
     CheckboxModule, TooltipModule, ProfesorFormComponent, ModalComponent, ConfirmModalComponent
   ],
   providers: [MessageService],
@@ -49,11 +49,27 @@ export class ProfesoresComponent implements OnInit {
   guardandoCursos = signal(false);
 
   profesores = signal<Profesor[]>([]);
+
+  /** Texto del buscador de la tabla (también llega desde el buscador general con ?buscar=). */
+  busqueda = signal('');
+  profesoresFiltrados = computed(() => {
+    const q = this.normalizar(this.busqueda());
+    if (!q) return this.profesores();
+    return this.profesores().filter(x => this.normalizar((x.usuario?.nombre ?? '') + " " + (x.usuario?.apellido ?? '') + " " + (x.usuario?.email ?? '') + " " + (x.telefono ?? '')).includes(q));
+  });
+  private route = inject(ActivatedRoute);
+
+  private normalizar(t: string): string {
+    return (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
   todosLosCursos = signal<Curso[]>([]);
   selectedProfe = signal<Profesor | null>(null);
   cursosSeleccionados = signal(new Set<number>());
 
-  ngOnInit() { this.loadAll(); }
+  ngOnInit() {
+    this.route.queryParamMap.subscribe(q => { const b = q.get('buscar'); if (b !== null) this.busqueda.set(b); });
+    this.loadAll();
+  }
 
   loadAll() {
     this.isLoading.set(true);
