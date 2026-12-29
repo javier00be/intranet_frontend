@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { RowActionsComponent, AccionFila } from '../../../shared/components/row-actions/row-actions.component';
 import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -24,7 +25,7 @@ import { forkJoin } from 'rxjs';
   selector: 'app-profesores',
   standalone: true,
   imports: [
-    TableSkeletonComponent, CommonModule, FormsModule, TableModule, ButtonModule,
+    TableSkeletonComponent, RowActionsComponent, CommonModule, FormsModule, TableModule, ButtonModule,
     TagModule, AvatarModule, ToastModule,
     CheckboxModule, TooltipModule, ProfesorFormComponent, ModalComponent, ConfirmModalComponent
   ],
@@ -84,6 +85,18 @@ export class ProfesoresComponent implements OnInit {
   showCreateDialog() { this.displayCreate.set(true); }
 
   showEditDialog(profe: Profesor) { this.selectedProfe.set(profe); this.displayEdit.set(true); }
+
+  /** Acciones del menú "⋯" de cada profesor. */
+  accionesProfe(profe: Profesor): AccionFila[] {
+    const activo = profe.activo !== false;
+    return [
+      { label: 'Editar', icon: 'pi pi-pencil', run: () => this.showEditDialog(profe) },
+      { label: 'Asignar cursos', icon: 'pi pi-book', run: () => this.showCursosDialog(profe) },
+      activo
+        ? { label: 'Desactivar', icon: 'pi pi-ban', run: () => this.onToggleActivoProfe(profe), peligro: true }
+        : { label: 'Reactivar', icon: 'pi pi-check-circle', run: () => this.onToggleActivoProfe(profe) }
+    ];
+  }
 
   showCursosDialog(profe: Profesor) {
     this.selectedProfe.set(profe);

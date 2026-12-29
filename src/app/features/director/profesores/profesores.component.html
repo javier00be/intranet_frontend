@@ -52,15 +52,7 @@
                   </span>
                 </td>
                 <td>
-                  <div class="table-actions">
-                    <p-button icon="pi pi-book" severity="info" rounded text (click)="showCursosDialog(profe)" pTooltip="Asignar cursos" tooltipPosition="top" />
-                    <p-button icon="pi pi-pencil" severity="secondary" rounded text (click)="showEditDialog(profe)" pTooltip="Editar" tooltipPosition="top" />
-                    @if (profe.activo !== false) {
-                      <p-button icon="pi pi-ban" severity="danger" rounded text (click)="onToggleActivoProfe(profe)" pTooltip="Desactivar" tooltipPosition="top" />
-                    } @else {
-                      <p-button icon="pi pi-check-circle" severity="success" rounded text (click)="onToggleActivoProfe(profe)" pTooltip="Reactivar" tooltipPosition="top" />
-                    }
-                  </div>
+                  <app-row-actions [acciones]="accionesProfe(profe)" [nombre]="profe.nombre + ' ' + profe.apellido" />
                 </td>
               </tr>
             </ng-template>
