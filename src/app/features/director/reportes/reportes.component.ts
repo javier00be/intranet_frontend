@@ -63,7 +63,7 @@ export class ReportesComponent implements OnInit {
           labels: data.rendimientoGrado.map(g => g.label),
           datasets: [{
             label: 'Promedio General',
-            backgroundColor: '#6366f1',
+            backgroundColor: '#059669',
             data: data.rendimientoGrado.map(g => g.promedio)
           }]
         });
@@ -82,7 +82,7 @@ export class ReportesComponent implements OnInit {
             label: 'Asistencia %',
             data: data.asistenciaMensual.map(a => a.porcentaje),
             fill: false,
-            borderColor: '#6366f1',
+            borderColor: '#059669',
             tension: 0.4
           }]
         });

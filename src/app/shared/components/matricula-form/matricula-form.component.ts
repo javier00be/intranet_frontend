@@ -329,8 +329,8 @@ import { DniService } from '../../../core/services/dni.service';
       font-size: 0.75rem; font-weight: 700; color: #9ca3af; transition: all 0.2s;
     }
     .step-lbl { font-size: 0.8125rem; color: #9ca3af; font-weight: 500; }
-    .step.active .step-num { border-color: #6366f1; background: #6366f1; color: white; }
-    .step.active .step-lbl { color: #6366f1; font-weight: 600; }
+    .step.active .step-num { border-color: var(--accent); background: var(--accent); color: white; }
+    .step.active .step-lbl { color: var(--accent); font-weight: 600; }
     .step.done .step-num  { border-color: #10b981; background: #10b981; color: white; }
     .step.done .step-lbl  { color: #10b981; }
     .step-line { flex: 1; height: 2px; background: #e5e7eb; margin: 0 0.75rem; transition: background 0.2s; }
@@ -345,7 +345,7 @@ import { DniService } from '../../../core/services/dni.service';
     .field-row-half { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; }
     .field { display: flex; flex-direction: column; gap: 0.375rem; }
     .field label { font-size: 0.8125rem; font-weight: 500; color: #374151; }
-    .req { color: #6366f1; }
+    .req { color: var(--accent); }
     .field-error { color: #e11d48; font-size: 0.75rem; }
 
     /* Alumno card */
@@ -353,23 +353,23 @@ import { DniService } from '../../../core/services/dni.service';
       border: 1.5px solid #e5e7eb; border-radius: 12px;
       padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.875rem;
     }
-    .alumno-card:focus-within { border-color: #a5b4fc; }
+    .alumno-card:focus-within { border-color: var(--g-300); }
     .alumno-header { display: flex; justify-content: space-between; align-items: center; }
-    .alumno-title { font-size: 0.875rem; font-weight: 600; color: #6366f1; display: flex; align-items: center; gap: 0.5rem; }
+    .alumno-title { font-size: 0.875rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
     .alumno-preview { font-weight: 400; color: #9ca3af; }
 
     .btn-add-alumno {
       display: flex; align-items: center; gap: 0.5rem; justify-content: center;
-      padding: 0.625rem; border: 2px dashed #c7d2fe; border-radius: 10px;
-      background: transparent; color: #6366f1; font-size: 0.875rem; font-weight: 500;
+      padding: 0.625rem; border: 2px dashed var(--g-200); border-radius: 10px;
+      background: transparent; color: var(--accent); font-size: 0.875rem; font-weight: 500;
       cursor: pointer; transition: all 0.15s;
     }
-    .btn-add-alumno:hover { background: #eef2ff; border-color: #6366f1; }
+    .btn-add-alumno:hover { background: var(--g-50); border-color: var(--accent); }
 
     /* Summary */
     .summary-card { border: 1.5px solid #e5e7eb; border-radius: 12px; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    .summary-alumno { border-color: #e0e7ff; background: #fafafa; }
-    .summary-title { font-size: 0.8125rem; font-weight: 600; color: #6366f1; display: flex; align-items: center; gap: 0.375rem; }
+    .summary-alumno { border-color: var(--g-100); background: #fafafa; }
+    .summary-title { font-size: 0.8125rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 0.375rem; }
     .summary-name { font-size: 1rem; font-weight: 600; color: #111827; }
     .summary-meta { font-size: 0.8125rem; color: #6b7280; }
     .summary-tags { display: flex; gap: 0.375rem; flex-wrap: wrap; }
@@ -392,7 +392,7 @@ import { DniService } from '../../../core/services/dni.service';
       padding: 1rem 1.75rem; border-top: 1px solid #f3f4f6;
     }
 
-    .dni-spin { color: #6366f1; margin-left: 0.375rem; font-size: 0.75rem; }
+    .dni-spin { color: var(--accent); margin-left: 0.375rem; font-size: 0.75rem; }
     .dni-hint { color: #9ca3af; margin-left: 0.375rem; font-size: 0.75rem; cursor: default; }
     .field-hint { font-size: 0.75rem; color: #9ca3af; }
     .alumno-section { border-top: 1px solid #f3f4f6; }

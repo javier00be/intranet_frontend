@@ -90,7 +90,7 @@ import { CursoService, Curso } from '../../../core/services/curso.service';
       align-items: center;
       padding: 0.5rem;
     }
-    .stat-num { font-size: 2.5rem; font-weight: 700; color: var(--accent, #818cf8); }
+    .stat-num { font-size: 2.5rem; font-weight: 700; color: var(--accent, #059669); }
     .stat-label { color: var(--text-secondary); font-size: 0.875rem; }
     h3 { margin-bottom: 1rem; }
     .courses-grid {
@@ -131,7 +131,7 @@ import { CursoService, Curso } from '../../../core/services/curso.service';
       transition: opacity 0.2s;
     }
     .btn-link:hover { opacity: 0.8; }
-    .btn-link.btn-accent { background: var(--accent, #818cf8); color: white; }
+    .btn-link.btn-accent { background: var(--accent, #059669); color: white; }
     .empty-state { text-align: center; padding: 3rem; color: var(--text-secondary); }
     .empty-state i { font-size: 3rem; display: block; margin-bottom: 1rem; }
   `]

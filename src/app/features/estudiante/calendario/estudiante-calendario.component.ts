@@ -93,8 +93,8 @@ export class EstudianteCalendarioComponent implements OnInit {
       title:           e.titulo,
       start:           e.fechaInicio,
       end:             e.fechaFin,
-      backgroundColor: e.color ?? '#6366f1',
-      borderColor:     e.color ?? '#6366f1',
+      backgroundColor: e.color ?? '#059669',
+      borderColor:     e.color ?? '#059669',
       extendedProps:   { tipo: 'evento', descripcion: e.descripcion }
     };
   }

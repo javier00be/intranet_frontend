@@ -90,7 +90,7 @@ export class DirectorCalendarioComponent implements OnInit {
     this.form.descripcion = e.extendedProps['descripcion'] ?? '';
     this.form.fechaInicio = e.startStr;
     this.form.fechaFin    = e.endStr ?? e.startStr;
-    this.form.color       = e.backgroundColor || '#6366f1';
+    this.form.color       = e.backgroundColor || '#059669';
     this.showModal.set(true);
   }
 
@@ -138,13 +138,13 @@ export class DirectorCalendarioComponent implements OnInit {
       title:           e.titulo,
       start:           e.fechaInicio,
       end:             e.fechaFin,
-      backgroundColor: e.color ?? '#6366f1',
-      borderColor:     e.color ?? '#6366f1',
+      backgroundColor: e.color ?? '#059669',
+      borderColor:     e.color ?? '#059669',
       extendedProps:   { descripcion: e.descripcion }
     };
   }
 
   private emptyForm(): Omit<EventoCalendario, 'id'> {
-    return { titulo: '', descripcion: '', fechaInicio: '', fechaFin: '', color: '#6366f1' };
+    return { titulo: '', descripcion: '', fechaInicio: '', fechaFin: '', color: '#059669' };
   }
 }
