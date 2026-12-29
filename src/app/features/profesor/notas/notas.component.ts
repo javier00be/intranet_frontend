@@ -64,31 +64,31 @@ interface AsistenciaRow {
         <p-tabpanels>
         <p-tabpanel value="0">
 
-          <div class="nota-form">
+          <form class="nota-form" (ngSubmit)="saveNota()" novalidate>
             <h4>Registrar calificación</h4>
             <div class="form-row">
               <p-select
                 [options]="estudianteOptions()"
-                [(ngModel)]="notaForm.estudianteId"
+                name="estudianteId" [(ngModel)]="notaForm.estudianteId"
                 optionLabel="label"
                 optionValue="value"
                 placeholder="Alumno"
                 [style]="{ minWidth: '200px' }" />
               <p-inputNumber
-                [(ngModel)]="notaForm.valor"
+                name="valor" [(ngModel)]="notaForm.valor"
                 placeholder="Nota (0 a 20)"
                 [min]="0" [max]="20"
                 [maxFractionDigits]="0"
                 [style]="{ width: '140px' }" />
               <p-select
                 [options]="tipoOptions"
-                [(ngModel)]="notaForm.tipo"
+                name="tipo" [(ngModel)]="notaForm.tipo"
                 optionLabel="label"
                 optionValue="value"
                 placeholder="Tipo"
                 [style]="{ width: '150px' }" />
               <p-datepicker
-                [(ngModel)]="notaForm.fecha"
+                name="fecha" [(ngModel)]="notaForm.fecha"
                 dateFormat="dd/mm/yy"
                 placeholder="Fecha"
                 [style]="{ width: '150px' }" />
@@ -96,18 +96,18 @@ interface AsistenciaRow {
             <div class="form-row">
               <textarea
                 pInputTextarea
-                [(ngModel)]="notaForm.observaciones"
+                name="observaciones" [(ngModel)]="notaForm.observaciones"
                 placeholder="Observaciones (opcional)"
                 rows="2"
                 style="flex:1"></textarea>
               <p-button
+                type="submit"
                 label="Guardar nota"
                 icon="pi pi-check"
-                (onClick)="saveNota()"
                 [loading]="savingNota()"
                 [disabled]="!notaForm.estudianteId || notaForm.valor == null" />
             </div>
-          </div>
+          </form>
 
           <p-table
             [value]="calificaciones()"

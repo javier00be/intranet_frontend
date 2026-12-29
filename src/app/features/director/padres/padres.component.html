@@ -11,7 +11,7 @@
   </div>
 
   <p-card>
-    <div *ngIf="isLoading()" class="flex justify-center p-8">
+    <div *ngIf="isLoading()" class="loading-box">
       <p-progressspinner styleClass="w-16 h-16" strokeWidth="4" fill="transparent" animationDuration=".5s" />
     </div>
 
@@ -108,30 +108,33 @@
     [subtitle]="(selectedPadre()?.usuario?.nombre ?? '') + ' ' + (selectedPadre()?.usuario?.apellido ?? '')"
     width="420px">
     @if (displayAsignar()) {
-      <div class="hijo-body">
-        <p class="hijo-hint">Ingresá el ID del estudiante para asignarlo a este padre.</p>
-        <div class="hijo-field">
-          <label>ID del Estudiante</label>
-          <input pInputText type="number" [ngModel]="hijoIdInput()" (ngModelChange)="hijoIdInput.set($event)" placeholder="Ej: 5" />
-        </div>
-        @if ((selectedPadre()?.hijoIds?.length ?? 0) > 0) {
-          <div class="hijo-field">
-            <label>Hijos actuales</label>
-            <div class="hijos-chips">
-              @for (hId of selectedPadre()?.hijoIds ?? []; track hId) {
-                <span class="hijo-chip">
-                  ID: {{ hId }}
-                  <button class="chip-remove" (click)="onRemoveHijo(hId)"><i class="pi pi-times"></i></button>
-                </span>
-              }
-            </div>
+      <form class="app-form" (ngSubmit)="onAddHijo()" novalidate>
+        <div class="form-section">
+          <div class="field">
+            <label for="hijo-id">ID del estudiante <span class="req">*</span></label>
+            <input pInputText id="hijo-id" name="hijoId" type="number" inputmode="numeric"
+              [ngModel]="hijoIdInput()" (ngModelChange)="hijoIdInput.set($event)" placeholder="Ej: 5" />
+            <span class="field-hint">Lo encuentras en la lista de estudiantes.</span>
           </div>
-        }
-        <div class="hijo-footer">
-          <p-button label="Cancelar" severity="secondary" [text]="true" (click)="displayAsignar.set(false)" />
-          <p-button label="Asignar" icon="pi pi-link" [disabled]="!hijoIdInput()" (click)="onAddHijo()" />
+          @if ((selectedPadre()?.hijoIds?.length ?? 0) > 0) {
+            <div class="field">
+              <span class="field-label">Hijos asignados</span>
+              <div class="hijos-chips">
+                @for (hId of selectedPadre()?.hijoIds ?? []; track hId) {
+                  <span class="hijo-chip">
+                    ID {{ hId }}
+                    <button type="button" class="chip-remove" aria-label="Quitar" (click)="onRemoveHijo(hId)"><i class="pi pi-times"></i></button>
+                  </span>
+                }
+              </div>
+            </div>
+          }
         </div>
-      </div>
+        <div class="form-footer">
+          <p-button label="Cancelar" severity="secondary" [text]="true" (click)="displayAsignar.set(false)" />
+          <p-button type="submit" label="Asignar" icon="pi pi-link" [disabled]="!hijoIdInput()" />
+        </div>
+      </form>
     }
   </app-modal>
 </div>

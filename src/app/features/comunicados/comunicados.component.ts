@@ -123,55 +123,42 @@ const AUDIENCIA_META: Record<ComunicadoAudiencia, { label: string; color: string
       (visibleChange)="showDialog.set($event)"
       [modal]="true"
       [style]="{ width: '520px' }"
+      [draggable]="false"
       [closable]="true">
 
-      <div class="dialog-form">
-        <div class="field">
-          <label>Título *</label>
-          <input pInputText [(ngModel)]="form.titulo" placeholder="Título del comunicado" style="width: 100%" />
-        </div>
-        <div class="field-row">
+      <form class="app-form" (ngSubmit)="guardar()" novalidate>
+        <div class="form-section">
           <div class="field">
-            <label>Tipo *</label>
-            <p-select
-              [options]="tipoOptions"
-              [(ngModel)]="form.tipo"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Tipo"
-              [style]="{ width: '100%' }" />
+            <label for="com-titulo">Título <span class="req">*</span></label>
+            <input pInputText id="com-titulo" name="titulo" [(ngModel)]="form.titulo" placeholder="Título del comunicado" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Tipo <span class="req">*</span></label>
+              <p-select name="tipo" [options]="tipoOptions" [(ngModel)]="form.tipo"
+                optionLabel="label" optionValue="value" placeholder="Tipo" appendTo="body" styleClass="w-full" />
+            </div>
+            <div class="field">
+              <label>Audiencia <span class="req">*</span></label>
+              <p-select name="audiencia" [options]="audienciaOptions" [(ngModel)]="form.audiencia"
+                optionLabel="label" optionValue="value" placeholder="Audiencia" appendTo="body" styleClass="w-full" />
+            </div>
           </div>
           <div class="field">
-            <label>Audiencia *</label>
-            <p-select
-              [options]="audienciaOptions"
-              [(ngModel)]="form.audiencia"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Audiencia"
-              [style]="{ width: '100%' }" />
+            <label for="com-contenido">Contenido</label>
+            <textarea pTextarea id="com-contenido" name="contenido" [(ngModel)]="form.contenido"
+              placeholder="Escribe el contenido del comunicado…" rows="5" style="resize: vertical"></textarea>
           </div>
         </div>
-        <div class="field">
-          <label>Contenido</label>
-          <textarea
-            pTextarea
-            [(ngModel)]="form.contenido"
-            placeholder="Escribí el contenido del comunicado..."
-            rows="5"
-            style="width: 100%; resize: vertical"></textarea>
+        <div class="form-footer">
+          <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="cerrarDialog()" />
+          <p-button type="submit"
+            [label]="editando() ? 'Guardar cambios' : 'Publicar'"
+            icon="pi pi-send"
+            [loading]="saving()"
+            [disabled]="!form.titulo?.trim() || !form.tipo || !form.audiencia" />
         </div>
-      </div>
-
-      <ng-template pTemplate="footer">
-        <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="cerrarDialog()" />
-        <p-button
-          [label]="editando() ? 'Guardar cambios' : 'Publicar'"
-          icon="pi pi-send"
-          (onClick)="guardar()"
-          [loading]="saving()"
-          [disabled]="!form.titulo?.trim() || !form.tipo || !form.audiencia" />
-      </ng-template>
+      </form>
     </p-dialog>
   `,
   styles: [`
@@ -268,11 +255,7 @@ const AUDIENCIA_META: Record<ComunicadoAudiencia, { label: string; color: string
     .empty-state i { font-size: 2.5rem; color: var(--line); }
     .empty-state p { font-size: 0.9375rem; color: var(--ink-4); margin: 0; }
 
-    .dialog-form { display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem 0; }
-    .field { display: flex; flex-direction: column; gap: 0.4rem; }
-    .field label { font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); }
-    .field-row { display: flex; gap: 1rem; }
-    .field-row .field { flex: 1; }
+    .app-form textarea, .app-form input { width: 100%; }
   `]
 })
 export class ComunicadosComponent implements OnInit {
@@ -335,9 +318,11 @@ export class ComunicadosComponent implements OnInit {
     this.saving.set(true);
 
     const e = this.editando();
+    // El backend exige "activo"; si no se envía, rechaza el comunicado.
+    const payload = { ...this.form, activo: e?.activo ?? true } as ComunicadoDTO;
     const op$ = e?.id
-      ? this.comunicadoService.update(e.id, this.form as ComunicadoDTO)
-      : this.comunicadoService.create(this.form as ComunicadoDTO);
+      ? this.comunicadoService.update(e.id, payload)
+      : this.comunicadoService.create(payload);
 
     op$.subscribe({
       next: saved => {

@@ -107,10 +107,14 @@ export class PadresComponent implements OnInit {
 
   onUpdatePadre(data: PadreFormOutput) {
     if (!this.selectedPadre()) return;
-    this.padreService.update(this.selectedPadre()!.id!, {
-      usuario: { id: this.selectedPadre()!.usuario.id },
-      telefono: data.telefono
-    }).subscribe({
+    const actual = this.selectedPadre()!;
+    // El backend necesita "activo" e "hijoIds": sin ellos rechaza el cambio o borra los hijos.
+    this.padreService.update(actual.id!, {
+      usuario: { id: actual.usuario.id },
+      telefono: data.telefono,
+      activo: actual.activo ?? true,
+      hijoIds: actual.hijoIds ?? []
+    } as Padre).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Padre actualizado' });
         this.displayEdit.set(false);

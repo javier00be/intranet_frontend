@@ -13,36 +13,38 @@ import { Pago } from '../../../core/services/pago.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, SelectModule, DatePickerModule],
   template: `
-    <form [formGroup]="pagoForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4 pt-4">
-      <div class="flex flex-col gap-2">
-        <label class="font-semibold text-sm">Estudiante (ID)</label>
-        <p-select [options]="estudiantes" formControlName="estudianteId" placeholder="Seleccionar estudiante" />
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <label class="font-semibold text-sm">Concepto</label>
-        <p-select [options]="conceptos" formControlName="concepto" placeholder="Seleccionar concepto" />
-      </div>
-
-      <div class="grid grid-cols-2 gap-4">
-        <div class="flex flex-col gap-2">
-          <label class="font-semibold text-sm">Monto</label>
-          <input pInputText type="number" formControlName="monto" placeholder="0.00" />
+    <form [formGroup]="pagoForm" (ngSubmit)="onSubmit()" class="app-form" novalidate>
+      <div class="form-section">
+        <div class="field">
+          <label>Estudiante <span class="req">*</span></label>
+          <p-select [options]="estudiantes" formControlName="estudianteId" placeholder="Seleccionar estudiante" appendTo="body" styleClass="w-full" />
         </div>
-        <div class="flex flex-col gap-2">
-          <label class="font-semibold text-sm">Fecha de Pago</label>
-          <p-datepicker formControlName="fechaPago" />
+
+        <div class="field">
+          <label>Concepto <span class="req">*</span></label>
+          <p-select [options]="conceptos" formControlName="concepto" placeholder="Seleccionar concepto" appendTo="body" styleClass="w-full" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="pg-monto">Monto (S/) <span class="req">*</span></label>
+            <input pInputText id="pg-monto" type="number" formControlName="monto" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label>Fecha de pago <span class="req">*</span></label>
+            <p-datepicker formControlName="fechaPago" dateFormat="dd/mm/yy" appendTo="body" styleClass="w-full" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Método de pago <span class="req">*</span></label>
+          <p-select [options]="metodos" formControlName="metodoPago" placeholder="Seleccionar método" appendTo="body" styleClass="w-full" />
         </div>
       </div>
 
-      <div class="flex flex-col gap-2">
-        <label class="font-semibold text-sm">Método de Pago</label>
-        <p-select [options]="metodos" formControlName="metodoPago" placeholder="Seleccionar método" />
-      </div>
-
-      <div class="flex justify-end gap-2 mt-4">
-        <p-button label="Cancelar" severity="secondary" text (click)="onCancel()" />
-        <p-button label="Registrar Pago" type="submit" [disabled]="pagoForm.invalid" />
+      <div class="form-footer">
+        <p-button label="Cancelar" severity="secondary" [text]="true" (click)="onCancel()" />
+        <p-button label="Registrar pago" type="submit" />
       </div>
     </form>
   `
@@ -82,7 +84,11 @@ export class PagoFormComponent {
   ];
 
   onSubmit() {
-    if (this.pagoForm.valid) {
+    if (this.pagoForm.invalid) {
+      this.pagoForm.markAllAsTouched();
+      return;
+    }
+    {
       const value = this.pagoForm.value;
       const pago: Pago = {
         estudianteId: value.estudianteId,

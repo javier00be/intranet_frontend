@@ -102,40 +102,29 @@
   [modal]="true"
   [style]="{ width: '480px' }">
 
-  <div class="comprobante-form">
-    <p class="comprobante-hint">
-      Reportá tu pago con el número de operación (Yape, Plin, transferencia, etc.).<br>
-      Adjuntá el link del comprobante si querés. El director confirmará el pago.
-    </p>
-
-    <label class="field-label">Número de operación / transacción <span class="required">*</span></label>
-    <input
-      pInputText
-      [ngModel]="comprobanteNro()"
-      (ngModelChange)="comprobanteNro.set($event)"
-      placeholder="Ej: 012345678 / REF-20240610"
-      style="width: 100%" />
-
-    <label class="field-label" style="margin-top: 0.75rem">Link del comprobante <span class="optional">(opcional)</span></label>
-    <input
-      pInputText
-      [ngModel]="comprobanteUrl()"
-      (ngModelChange)="comprobanteUrl.set($event)"
-      placeholder="https://drive.google.com/..."
-      style="width: 100%" />
-  </div>
-
-  <ng-template pTemplate="footer">
-    <p-button
-      label="Cancelar"
-      severity="secondary"
-      [text]="true"
-      (onClick)="showComprobanteDialog.set(false)" />
-    <p-button
-      label="Reportar pago"
-      icon="pi pi-send"
-      (onClick)="enviarComprobante()"
-      [loading]="savingComprobante()"
-      [disabled]="!comprobanteValido()" />
-  </ng-template>
+  <form class="app-form" (ngSubmit)="enviarComprobante()" novalidate>
+    <div class="form-section">
+      <p class="comprobante-hint">
+        Reporta tu pago con el número de operación (Yape, Plin, transferencia, etc.).
+        Si quieres, agrega el link del comprobante. El director confirmará el pago.
+      </p>
+      <div class="field">
+        <label for="cp-nro">Número de operación <span class="req">*</span></label>
+        <input pInputText id="cp-nro" name="nro"
+          [ngModel]="comprobanteNro()" (ngModelChange)="comprobanteNro.set($event)"
+          placeholder="Ej: 012345678 / REF-20240610" />
+      </div>
+      <div class="field">
+        <label for="cp-url">Link del comprobante <span class="hint">opcional</span></label>
+        <input pInputText id="cp-url" name="url" type="url"
+          [ngModel]="comprobanteUrl()" (ngModelChange)="comprobanteUrl.set($event)"
+          placeholder="https://drive.google.com/..." />
+      </div>
+    </div>
+    <div class="form-footer">
+      <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="showComprobanteDialog.set(false)" />
+      <p-button type="submit" label="Reportar pago" icon="pi pi-send"
+        [loading]="savingComprobante()" [disabled]="!comprobanteValido()" />
+    </div>
+  </form>
 </p-dialog>

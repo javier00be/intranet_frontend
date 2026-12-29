@@ -23,44 +23,47 @@
     [title]="editingId() ? 'Editar evento' : 'Nuevo evento'"
     width="480px">
     @if (showModal()) {
-      <div class="evento-form">
+      <form class="app-form" (ngSubmit)="save()" novalidate>
+        <div class="form-section">
         <div class="field">
           <label>Título <span class="req">*</span></label>
-          <input pInputText [(ngModel)]="form.titulo" placeholder="Ej: Día del maestro" />
+          <input pInputText name="titulo" [(ngModel)]="form.titulo" placeholder="Ej: Día del maestro" />
         </div>
         <div class="field">
           <label>Descripción</label>
-          <textarea pTextarea [(ngModel)]="form.descripcion" rows="3" placeholder="Detalle opcional"></textarea>
+          <textarea pTextarea name="descripcion" [(ngModel)]="form.descripcion" rows="3" placeholder="Detalle opcional"></textarea>
         </div>
         <div class="field-row">
           <div class="field">
             <label>Desde</label>
-            <input pInputText type="datetime-local" [(ngModel)]="form.fechaInicio" />
+            <input pInputText type="datetime-local" name="fechaInicio" [(ngModel)]="form.fechaInicio" />
           </div>
           <div class="field">
             <label>Hasta</label>
-            <input pInputText type="datetime-local" [(ngModel)]="form.fechaFin" />
+            <input pInputText type="datetime-local" name="fechaFin" [(ngModel)]="form.fechaFin" />
           </div>
         </div>
         <div class="field">
-          <label>Color</label>
+          <span class="field-label">Color</span>
           <div class="color-row">
             @for (c of ['#059669','#0ea5e9','#f59e0b','#f43f5e','#3b82f6','#8b5cf6']; track c) {
-              <button class="color-dot" [style.background]="c"
+              <button type="button" class="color-dot" [attr.aria-label]="'Color ' + c" [style.background]="c"
                 [class.selected]="form.color === c"
                 (click)="form.color = c"></button>
             }
           </div>
         </div>
+        </div>
         <div class="form-footer">
           @if (editingId()) {
             <p-button label="Eliminar" severity="danger" [text]="true"
               icon="pi pi-trash" (click)="confirmDelete()" />
+            <span class="spacer"></span>
           }
           <p-button label="Cancelar" severity="secondary" [text]="true" (click)="showModal.set(false)" />
-          <p-button label="Guardar" icon="pi pi-check" (click)="save()" />
+          <p-button type="submit" label="Guardar" icon="pi pi-check" />
         </div>
-      </div>
+      </form>
     }
   </app-modal>
 

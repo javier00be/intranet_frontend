@@ -14,19 +14,18 @@ import { DialogModule } from 'primeng/dialog';
       [draggable]="false"
       [resizable]="false"
       [showHeader]="false"
+      [closeOnEscape]="true"
       [style]="{ width: width }"
-      [contentStyle]="{ padding: '0', borderRadius: '14px', overflow: 'hidden' }"
+      [contentStyle]="{ padding: '0' }"
       styleClass="app-modal-dialog">
 
       <div class="shell">
         <div class="shell-header">
-          <div class="shell-titles">
-            <h2 class="shell-title">{{ title }}</h2>
-            @if (subtitle) {
-              <p class="shell-subtitle">{{ subtitle }}</p>
-            }
-          </div>
-          <button class="shell-close" (click)="doClose()">
+          <h2 class="shell-title">{{ title }}</h2>
+          @if (subtitle) {
+            <p class="shell-subtitle">{{ subtitle }}</p>
+          }
+          <button type="button" class="shell-close" aria-label="Cerrar" (click)="doClose()">
             <i class="pi pi-times"></i>
           </button>
         </div>
@@ -36,52 +35,51 @@ import { DialogModule } from 'primeng/dialog';
     </p-dialog>
   `,
   styles: [`
-    .shell {
-      background: var(--card-bg);
-      border-radius: 14px;
-      overflow: hidden;
-    }
+    .shell { background: var(--card-bg); position: relative; }
 
     .shell-header {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 1.375rem 1.75rem 0;
+      flex-direction: column;
+      gap: 6px;
+      padding: 24px 56px 16px 24px;
     }
 
-    .shell-titles { display: flex; flex-direction: column; }
-
     .shell-title {
-      font-size: 1.125rem;
-      font-weight: 700;
+      font-family: var(--font-ui);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
       color: var(--ink);
       margin: 0;
-      letter-spacing: -0.01em;
     }
 
     .shell-subtitle {
-      font-size: 0.8125rem;
-      color: var(--ink-4);
-      margin: 0.2rem 0 0;
+      font-size: 14px;
+      color: var(--ink-3);
+      margin: 0;
     }
 
     .shell-close {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--card-bg);
-      color: var(--ink-4);
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-3);
+      opacity: .75;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.8125rem;
-      flex-shrink: 0;
-      transition: all 0.15s;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      transition: opacity .15s, background .15s;
     }
 
-    .shell-close:hover { background: var(--bg-2); color: var(--ink-2); }
+    .shell-close:hover { opacity: 1; background: var(--bg-3); color: var(--ink); }
+    .shell-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   `]
 })
 export class ModalComponent {

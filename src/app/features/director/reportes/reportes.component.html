@@ -8,10 +8,11 @@
       <p-button
         label="Generar PDF"
         icon="pi pi-file-pdf"
-        severity="danger"
+        severity="secondary"
+        [outlined]="true"
         [loading]="exportando()"
         (click)="exportarPdf()" />
-      <p-button label="Descargar Excel" icon="pi pi-file-excel" severity="success" />
+      <p-button label="Descargar Excel" icon="pi pi-file-excel" severity="secondary" [outlined]="true" />
     </div>
   </div>
 
