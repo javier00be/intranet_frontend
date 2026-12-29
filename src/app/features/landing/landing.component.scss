@@ -58,10 +58,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g-600); outline
 .lp-hero {
   position: relative; color: #fff; isolation: isolate;
   background-color: var(--g-900);
+  /* Sin foto: fondo con el color del colegio. Con foto (colegio.json → fotoPortada), la foto con un velo. */
+  background-image:
+    radial-gradient(60% 70% at 100% 0%, color-mix(in srgb, var(--g-400) 30%, transparent), transparent 60%),
+    radial-gradient(50% 60% at 0% 100%, color-mix(in srgb, var(--g-500) 25%, transparent), transparent 60%),
+    linear-gradient(150deg, var(--g-700), var(--g-900));
+  background-size: cover; background-position: center 35%;
+}
+.lp-hero.con-foto {
   background-image:
     linear-gradient(100deg, rgba(2,44,34,.92) 0%, rgba(4,78,59,.80) 45%, rgba(4,78,59,.35) 100%),
-    image-set(url('/img/colegio-fachada.webp') type('image/webp'), url('/img/colegio-fachada.jpg') type('image/jpeg'));
-  background-size: cover; background-position: center 35%;
+    var(--foto-portada);
 }
 .lp-hero-inner { padding: 96px 24px 88px; max-width: 1160px; }
 .lp-hero-inner > * { max-width: 620px; }

@@ -12,7 +12,7 @@
         [outlined]="true"
         [loading]="exportando()"
         (click)="exportarPdf()" />
-      <p-button label="Descargar Excel" icon="pi pi-file-excel" severity="secondary" [outlined]="true" />
+      <p-button label="Notas para SIAGIE" icon="pi pi-file-excel" (click)="mostrarSiagie.set(true)" />
     </div>
   </div>
 
@@ -84,3 +84,5 @@
     </div>
   }
 </div>
+
+<app-exportar-siagie [(visible)]="mostrarSiagie" />

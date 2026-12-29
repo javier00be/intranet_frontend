@@ -1,0 +1,86 @@
+{
+  "demo": true,
+  "nombre": "Colegio Horizonte",
+  "nombreCorto": "Horizonte",
+  "ciudad": "Lima · Perú",
+  "logo": "img/logo.svg",
+  "fotoPortada": null,
+  "colores": { "principal": "#047857", "oscuro": "#065f46", "claro": "#ecfdf5" },
+  "lema": "Una intranet escolar lista para tu colegio",
+  "descripcion": "Esta es una demostración con un colegio ficticio. Entra con los usuarios de prueba y recorre matrícula, pensiones, notas, asistencia y avisos a padres.",
+  "anioAdmision": 2027,
+  "cifras": [
+    { "valor": "4", "etiqueta": "perfiles: dirección, docentes, familias y alumnos" },
+    { "valor": "3", "etiqueta": "niveles: Inicial, Primaria y Secundaria" },
+    { "valor": "0-20", "etiqueta": "notas en escala vigesimal" },
+    { "valor": "24/7", "etiqueta": "acceso desde el celular" }
+  ],
+  "historia": {
+    "titulo": "Un colegio de ejemplo para probar la intranet",
+    "parrafos": [
+      "El Colegio Horizonte no existe: es un colegio inventado para mostrar cómo funciona la intranet con datos de ejemplo.",
+      "Cada colegio que use la intranet tiene su propia copia, con su nombre, su escudo, sus colores y sus datos, separados de los demás."
+    ],
+    "hitos": [
+      { "anio": "1", "titulo": "Matrícula", "descripcion": "Registra alumnos, rematrícula con la misma cuenta y pensiones." },
+      { "anio": "2", "titulo": "Día a día", "descripcion": "Notas, asistencia, tareas, horarios y avisos a las familias." },
+      { "anio": "3", "titulo": "Reportes", "descripcion": "Estado de cuenta, morosidad y notas listas para el SIAGIE." }
+    ]
+  },
+  "valores": [
+    { "nombre": "Respeto", "descripcion": "Tratamos a cada persona con consideración, dentro y fuera del aula.", "icono": "pi-hand-heart" },
+    { "nombre": "Responsabilidad", "descripcion": "Cumplimos lo que nos toca y asumimos lo que hacemos.", "icono": "pi-compass" },
+    { "nombre": "Honestidad", "descripcion": "Decimos la verdad, aunque cueste.", "icono": "pi-scale" },
+    { "nombre": "Esfuerzo", "descripcion": "El trabajo de cada día es el camino para aprender.", "icono": "pi-briefcase" }
+  ],
+  "autoridades": [
+    { "cargo": "Dirección (demo)", "nombre": "María García Lozano" },
+    { "cargo": "Coordinación académica (demo)", "nombre": "Carlos Rodríguez Vega" }
+  ],
+  "niveles": [
+    { "nombre": "Inicial", "edades": "3, 4 y 5 años", "descripcion": "Aprendizaje a través del juego y la exploración, en un ambiente seguro.", "icono": "pi-sun" },
+    { "nombre": "Primaria", "edades": "1.º a 6.º grado", "descripcion": "Bases sólidas en comunicación, matemática y ciencia, con hábitos de estudio.", "icono": "pi-book" },
+    { "nombre": "Secundaria", "edades": "1.º a 5.º año", "descripcion": "Preparación académica y orientación para elegir su camino.", "icono": "pi-graduation-cap" }
+  ],
+  "admision": {
+    "descripcion": "Así se vería la sección de admisión de tu colegio. Los pasos, documentos y montos son de ejemplo.",
+    "pasos": [
+      { "titulo": "Reúne los documentos", "descripcion": "Prepara los documentos de la lista y revisa los costos." },
+      { "titulo": "Entrégalos en el colegio", "descripcion": "Preséntalos en secretaría y firma los compromisos." },
+      { "titulo": "Recibe la aceptación", "descripcion": "El colegio revisa los documentos y confirma la vacante." }
+    ],
+    "documentos": [
+      "Ficha de matrícula del SIAGIE con código del estudiante",
+      "Certificado de estudios",
+      "Resolución de traslado",
+      "Copia del DNI del estudiante y de los padres",
+      "Dos fotos tamaño carné",
+      "Copia de la tarjeta de vacunación (solo Inicial)"
+    ],
+    "costos": [
+      { "concepto": "Matrícula (ejemplo)", "monto": "S/ 200" },
+      { "concepto": "Pensión mensual · Inicial (ejemplo)", "monto": "S/ 150" },
+      { "concepto": "Pensión mensual · Primaria (ejemplo)", "monto": "S/ 180" },
+      { "concepto": "Pensión mensual · Secundaria (ejemplo)", "monto": "S/ 200" }
+    ],
+    "notaCostos": "Montos de ejemplo de la demostración."
+  },
+  "contacto": {
+    "direccion": "Av. Ejemplo 123",
+    "distrito": "Lima, Perú (dirección ficticia)",
+    "telefono": "",
+    "whatsapp": "",
+    "correo": "",
+    "horario": "Lunes a viernes, de 8:00 a. m. a 3:00 p. m.",
+    "mapaConsulta": ""
+  },
+  "redes": [],
+  "libroReclamaciones": null,
+  "usuariosDemo": [
+    { "rol": "Dirección", "email": "director@horizonte.demo" },
+    { "rol": "Docente", "email": "c.rodriguez@horizonte.demo" },
+    { "rol": "Familia", "email": "r.perez@horizonte.demo" },
+    { "rol": "Alumno", "email": "sofia.perez@horizonte.demo" }
+  ],
+  "claveDemo": "hesed2025"
+}

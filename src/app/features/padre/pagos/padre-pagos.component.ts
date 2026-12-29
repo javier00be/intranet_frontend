@@ -1,3 +1,5 @@
+import { EstadoCuentaDetalleComponent } from '../../../shared/components/estado-cuenta-detalle/estado-cuenta-detalle.component';
+import { EstadoCuenta, EstadoCuentaService } from '../../../core/services/estado-cuenta.service';
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +22,7 @@ import { MensualidadService, MensualidadDTO } from '../../../core/services/mensu
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-padre-pagos',
   standalone: true,
-  imports: [CommonModule, FormsModule, TableModule, ButtonModule, TagModule, AvatarModule, SkeletonModule, ToastModule, DialogModule, InputTextModule],
+  imports: [CommonModule, FormsModule, TableModule, ButtonModule, TagModule, AvatarModule, SkeletonModule, ToastModule, DialogModule, InputTextModule, EstadoCuentaDetalleComponent],
   providers: [MessageService],
   templateUrl: './padre-pagos.component.html',
   styleUrl: './padre-pagos.component.scss'
@@ -31,6 +33,11 @@ export class PadrePagosComponent implements OnInit {
   private mensualidadService = inject(MensualidadService);
   private route              = inject(ActivatedRoute);
   private messageService     = inject(MessageService);
+  private estadoCuentaService = inject(EstadoCuentaService);
+
+  /** Estado de cuenta del hijo elegido (matrícula + pensiones, vencido y por vencer). */
+  estadoCuenta = signal<EstadoCuenta | null>(null);
+  verEstadoCuenta = signal(false);
 
   loading  = signal(true);
   hijos    = signal<EstudianteDTO[]>([]);
@@ -65,6 +72,11 @@ export class PadrePagosComponent implements OnInit {
     this.mensualidadService.getByEstudiante(h.id).subscribe({
       next: data => { this.mensualidades.set(data); this.loadingData.set(false); },
       error: () => this.loadingData.set(false)
+    });
+    this.estadoCuenta.set(null);
+    this.estadoCuentaService.deEstudiante(h.id).subscribe({
+      next: ec => this.estadoCuenta.set(ec),
+      error: () => this.estadoCuenta.set(null)
     });
   }
 

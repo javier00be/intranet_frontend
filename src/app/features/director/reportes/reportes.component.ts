@@ -1,3 +1,4 @@
+import { ExportarSiagieComponent } from '../../../shared/components/exportar-siagie/exportar-siagie.component';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardModule } from 'primeng/card';
@@ -12,12 +13,13 @@ import { ReportesService, AlertaEstudiante } from '../../../core/services/report
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-reportes',
   standalone: true,
-  imports: [CommonModule, CardModule, ButtonModule, ChartModule, TableModule, TagModule, SkeletonModule],
+  imports: [CommonModule, CardModule, ButtonModule, ChartModule, TableModule, TagModule, SkeletonModule, ExportarSiagieComponent],
   templateUrl: './reportes.component.html',
   styleUrl: './reportes.component.scss'
 })
 export class ReportesComponent implements OnInit {
   private reportesService = inject(ReportesService);
+  readonly mostrarSiagie = signal(false);
 
   loading          = signal(true);
   exportando       = signal(false);

@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -36,10 +36,13 @@ const IntranetPreset = definePreset(Aura, {
   }
 });
 import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
+import { ColegioService } from './core/services/colegio.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // Identidad del colegio de esta copia (public/colegio.json), antes de mostrar nada
+    provideAppInitializer(() => inject(ColegioService).cargar()),
     provideRouter(routes),
     provideHttpClient(withInterceptors([jwtInterceptor])),
     MessageService,

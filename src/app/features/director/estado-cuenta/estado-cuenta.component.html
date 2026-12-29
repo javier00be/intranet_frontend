@@ -1,0 +1,108 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Estado de cuenta</h1>
+      <p class="page-subtitle">Matrícula y pensiones de cada alumno, con lo vencido primero</p>
+    </div>
+    <p-button label="Recordar a familias con deuda" icon="pi pi-bell" [loading]="enviando()"
+      [disabled]="cargando() || totales().morosos === 0" (click)="pedirConfirmacion([])" />
+  </div>
+
+  @if (!cargando()) {
+    <div class="ec-resumen">
+      <div class="ec-card vencido"><span>Vencido</span><strong>{{ totales().vencido | currency:'PEN':'S/ ':'1.2-2' }}</strong><small>{{ totales().morosos }} alumno(s) con cuotas vencidas</small></div>
+      <div class="ec-card"><span>Por vencer</span><strong>{{ totales().pendiente | currency:'PEN':'S/ ':'1.2-2' }}</strong><small>Cuotas que aún no vencen</small></div>
+      <div class="ec-card pagado"><span>Cobrado</span><strong>{{ totales().pagado | currency:'PEN':'S/ ':'1.2-2' }}</strong><small>Matrículas y pensiones pagadas</small></div>
+    </div>
+  }
+
+  <section class="data-card">
+    <div class="filter-bar" role="search">
+      <label class="data-search filter-search">
+        <i class="pi pi-search"></i>
+        <input type="search" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" placeholder="Buscar alumno" aria-label="Buscar alumno" />
+      </label>
+      <p-select class="filter-select" [options]="niveles" optionLabel="label" optionValue="value"
+        [ngModel]="filtroNivel()" (ngModelChange)="cambiarNivel($event)" placeholder="Nivel" [showClear]="true" appendTo="body" ariaLabel="Filtrar por nivel" />
+      <p-select class="filter-select" [options]="grados()" optionLabel="label" optionValue="value"
+        [ngModel]="filtroGrado()" (ngModelChange)="cambiarGrado($event)" placeholder="Grado" [showClear]="true" appendTo="body" ariaLabel="Filtrar por grado" emptyMessage="Sin grados" />
+      <p-select class="filter-select filter-select-wide" [options]="deudas" optionLabel="label" optionValue="value"
+        [ngModel]="filtroDeuda()" (ngModelChange)="filtroDeuda.set($event)" appendTo="body" ariaLabel="Filtrar por deuda" />
+    </div>
+    <div class="filter-summary">
+      <span>
+        @if (hayFiltros()) {
+          Mostrando <strong>{{ filtradas().length }}</strong> de {{ cuentas().length }} alumnos
+        } @else {
+          <strong>{{ cuentas().length }}</strong> alumnos
+        }
+      </span>
+      @if (hayFiltros()) {
+        <button type="button" class="filter-clear" (click)="limpiarFiltros()"><i class="pi pi-filter-slash"></i> Limpiar filtros</button>
+      }
+    </div>
+
+    @if (cargando()) {
+      <app-table-skeleton [filas]="6" [columnas]="[28, 18, 12, 12, 12, 10]" [avatar]="false" />
+    } @else {
+      <p-table [value]="filtradas()" [paginator]="true" [rows]="15" [rowHover]="true" [tableStyle]="{ 'min-width': '44rem' }">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Alumno</th>
+            <th>Grado</th>
+            <th class="num">Vencido</th>
+            <th class="num">Por vencer</th>
+            <th class="num">Pagado</th>
+            <th>Situación</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-c>
+          <tr>
+            <td class="alumno">{{ c.estudianteNombre }}</td>
+            <td>{{ gradoTexto(c) }}</td>
+            <td class="num" [class.rojo]="c.totalVencido > 0">{{ c.totalVencido | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td class="num">{{ c.totalPendiente | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td class="num">{{ c.totalPagado | currency:'PEN':'S/ ':'1.2-2' }}</td>
+            <td>
+              @if (c.totalVencido > 0) {
+                <p-tag [value]="c.cuotasVencidas + ' vencida(s)'" severity="danger" />
+              } @else if (c.totalPendiente > 0) {
+                <p-tag value="Por vencer" severity="warn" />
+              } @else {
+                <p-tag value="Al día" severity="success" />
+              }
+            </td>
+            <td><app-row-actions [acciones]="acciones(c)" [nombre]="c.estudianteNombre" /></td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="7" class="text-center p-8">No hay alumnos con estos filtros.</td></tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+</div>
+
+@if (detalle(); as d) {
+  <p-dialog [header]="'Estado de cuenta · ' + d.estudianteNombre" [visible]="true" (visibleChange)="!$event && detalle.set(null)"
+    [modal]="true" appendTo="body" [style]="{ width: '620px' }" [draggable]="false">
+    <app-estado-cuenta-detalle [cuenta]="d" />
+    <ng-template pTemplate="footer">
+      <p-button label="Cerrar" severity="secondary" [text]="true" (click)="detalle.set(null)" />
+      @if (d.totalVencido + d.totalPendiente > 0) {
+        <p-button label="Enviar recordatorio" icon="pi pi-bell" (click)="detalle.set(null); pedirConfirmacion([d.estudianteId], d)" />
+      }
+    </ng-template>
+  </p-dialog>
+}
+
+<app-confirm-modal
+  [visible]="!!porConfirmar()"
+  (visibleChange)="!$event && porConfirmar.set(null)"
+  title="Enviar recordatorio de pensión"
+  [message]="porConfirmar()?.texto ?? ''"
+  confirmLabel="Enviar"
+  confirmSeverity="primary"
+  (confirm)="confirmarEnvio()"
+  (cancel)="porConfirmar.set(null)" />

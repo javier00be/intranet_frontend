@@ -1,0 +1,22 @@
+.page { display: flex; flex-direction: column; gap: 20px; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.page-title { margin: 0; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+.page-subtitle { margin: 4px 0 0; color: var(--ink-3); font-size: .95rem; }
+
+.ec-resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ec-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--card-radius, 10px); background: var(--card-bg); }
+.ec-card span { display: block; font-size: 13px; color: var(--ink-3); }
+.ec-card strong { display: block; margin: 4px 0 2px; font-size: 22px; font-weight: 700; color: var(--ink); }
+.ec-card small { font-size: 12.5px; color: var(--ink-3); }
+.ec-card.vencido strong { color: #dc2626; }
+.ec-card.pagado strong { color: var(--accent); }
+
+.filter-select-wide { flex-basis: 200px !important; width: 200px !important; }
+.alumno { font-weight: 600; color: var(--ink); }
+.num { text-align: right; white-space: nowrap; }
+.rojo { color: #dc2626; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .ec-resumen { grid-template-columns: 1fr; }
+  .page-header p-button { width: 100%; }
+}

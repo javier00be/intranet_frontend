@@ -11,6 +11,8 @@ import { Textarea } from 'primeng/textarea';
 import { SkeletonModule } from 'primeng/skeleton';
 import { MessageService } from 'primeng/api';
 import { ComunicadoService, ComunicadoDTO, ComunicadoTipo, ComunicadoAudiencia } from '../../core/services/comunicado.service';
+import { NIVELES } from '../../shared/utils/filtros';
+import { GRADOS_POR_NIVEL, etiquetaGrado } from '../../shared/components/exportar-siagie/periodos';
 import { AuthService } from '../../core/services/auth.service';
 
 const TIPO_META: Record<ComunicadoTipo, { label: string; color: string }> = {
@@ -82,6 +84,9 @@ const AUDIENCIA_META: Record<ComunicadoAudiencia, { label: string; color: string
                       {{ audienciaLabel(c.audiencia) }}
                     </span>
                   }
+                  @if (segmentoTexto(c); as seg) {
+                    <span class="badge badge-outline">{{ seg }}</span>
+                  }
                 </div>
                 @if (esDirector()) {
                   <div class="card-actions">
@@ -145,6 +150,25 @@ const AUDIENCIA_META: Record<ComunicadoAudiencia, { label: string; color: string
                 optionLabel="label" optionValue="value" placeholder="Audiencia" appendTo="body" styleClass="w-full" />
             </div>
           </div>
+          @if (form.audiencia === 'PADRES' || form.audiencia === 'TODOS') {
+            <div class="field-row-3">
+              <div class="field">
+                <label for="com-nivel">Solo para el nivel</label>
+                <p-select inputId="com-nivel" name="nivel" [options]="nivelOptions" [(ngModel)]="form.nivel" (ngModelChange)="form.grado = null"
+                  optionLabel="label" optionValue="value" placeholder="Todos" [showClear]="true" appendTo="body" styleClass="w-full" />
+              </div>
+              <div class="field">
+                <label for="com-grado">Grado</label>
+                <p-select inputId="com-grado" name="grado" [options]="gradoOptions()" [(ngModel)]="form.grado" [disabled]="!form.nivel"
+                  optionLabel="label" optionValue="value" placeholder="Todos" [showClear]="true" appendTo="body" styleClass="w-full" />
+              </div>
+              <div class="field">
+                <label for="com-seccion">Sección</label>
+                <input pInputText id="com-seccion" name="seccion" [(ngModel)]="form.seccion" maxlength="3" placeholder="Todas" [disabled]="!form.grado" />
+              </div>
+            </div>
+            <p class="hint">Cada familia del grupo recibe un aviso en la intranet al publicar.</p>
+          }
           <div class="field">
             <label for="com-contenido">Contenido</label>
             <textarea pTextarea id="com-contenido" name="contenido" [(ngModel)]="form.contenido"
@@ -266,6 +290,20 @@ export class ComunicadosComponent implements OnInit {
 
   readonly tipoOptions = Object.entries(TIPO_META).map(([value, m]) => ({ label: m.label, value }));
   readonly audienciaOptions = Object.entries(AUDIENCIA_META).map(([value, m]) => ({ label: m.label, value }));
+  readonly nivelOptions = NIVELES;
+  /** Grados del nivel elegido en el formulario. */
+  gradoOptions(): { label: string; value: number }[] {
+    const n = this.form.nivel;
+    return n ? (GRADOS_POR_NIVEL[n] ?? []).map(g => ({ label: etiquetaGrado(n, g), value: g })) : [];
+  }
+
+  /** "Primaria · 3° · A" para avisos de un grupo; null si es para todo el colegio. */
+  segmentoTexto(c: ComunicadoDTO): string | null {
+    if (!c.nivel) return null;
+    const nivel = NIVELES.find(n => n.value === c.nivel)?.label ?? c.nivel;
+    return [nivel, c.grado != null ? etiquetaGrado(c.nivel, c.grado) : null, c.seccion ? `Sección ${c.seccion}` : null]
+      .filter(Boolean).join(' · ');
+  }
 
   loading    = signal(true);
   saving     = signal(false);
@@ -300,7 +338,8 @@ export class ComunicadosComponent implements OnInit {
   abrirForm(c?: ComunicadoDTO): void {
     if (c) {
       this.editando.set(c);
-      this.form = { titulo: c.titulo, contenido: c.contenido, tipo: c.tipo, audiencia: c.audiencia };
+      this.form = { titulo: c.titulo, contenido: c.contenido, tipo: c.tipo, audiencia: c.audiencia,
+        nivel: c.nivel ?? null, grado: c.grado ?? null, seccion: c.seccion ?? null };
     } else {
       this.editando.set(null);
       this.form = { tipo: 'COMUNICADO', audiencia: 'TODOS' };
@@ -320,7 +359,14 @@ export class ComunicadosComponent implements OnInit {
 
     const e = this.editando();
     // El backend exige "activo"; si no se envía, rechaza el comunicado.
-    const payload = { ...this.form, activo: e?.activo ?? true } as ComunicadoDTO;
+    const paraFamilias = this.form.audiencia === 'PADRES' || this.form.audiencia === 'TODOS';
+    const payload = {
+      ...this.form,
+      nivel: paraFamilias ? this.form.nivel ?? null : null,
+      grado: paraFamilias && this.form.nivel ? this.form.grado ?? null : null,
+      seccion: paraFamilias && this.form.grado ? (this.form.seccion?.trim().toUpperCase() || null) : null,
+      activo: e?.activo ?? true
+    } as ComunicadoDTO;
     const op$ = e?.id
       ? this.comunicadoService.update(e.id, payload)
       : this.comunicadoService.create(payload);
@@ -332,7 +378,9 @@ export class ComunicadosComponent implements OnInit {
           this.messageService.add({ severity: 'success', summary: 'Listo', detail: 'Comunicado actualizado' });
         } else {
           this.comunicados.update(list => [saved, ...list]);
-          this.messageService.add({ severity: 'success', summary: 'Publicado', detail: `"${saved.titulo}" enviado` });
+          const avisadas = saved.familiasAvisadas;
+          this.messageService.add({ severity: 'success', summary: 'Publicado',
+            detail: avisadas != null ? `"${saved.titulo}" publicado. Avisamos a ${avisadas} familia(s).` : `"${saved.titulo}" publicado` });
         }
         this.saving.set(false);
         this.cerrarDialog();

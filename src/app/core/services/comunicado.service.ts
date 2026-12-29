@@ -16,6 +16,12 @@ export interface ComunicadoDTO {
   autorNombre?: string;
   fechaPublicacion?: string;
   activo?: boolean;
+  /** Aviso solo para un grupo (vacío = todo el colegio). */
+  nivel?: string | null;
+  grado?: number | null;
+  seccion?: string | null;
+  /** Solo al publicar: a cuántas familias se les avisó. */
+  familiasAvisadas?: number;
 }
 
 @Injectable({ providedIn: 'root' })

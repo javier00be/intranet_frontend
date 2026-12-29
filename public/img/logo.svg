@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 144" role="img" aria-label="Escudo del Colegio Horizonte">
+  <path d="M60 4 112 18v44c0 36-22 62-52 78C30 124 8 98 8 62V18Z" fill="#047857"/>
+  <path d="M60 12 104 24v38c0 31-18 54-44 69C34 116 16 93 16 62V24Z" fill="none" stroke="#a7f3d0" stroke-width="3"/>
+  <circle cx="60" cy="74" r="22" fill="#fbbf24"/>
+  <path d="M22 80h76v6H22z" fill="#ecfdf5"/>
+  <path d="M28 92c10-6 22-6 32 0s22 6 32 0v7c-10 6-22 6-32 0s-22-6-32 0z" fill="#a7f3d0"/>
+  <path d="M28 104c10-6 22-6 32 0s22 6 32 0v7c-10 6-22 6-32 0s-22-6-32 0z" fill="#6ee7b7"/>
+  <text x="60" y="48" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#ecfdf5" letter-spacing="2">CH</text>
+</svg>
