@@ -17,7 +17,8 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401) {
+      // En el login, un 401 es "credenciales inválidas": no se redirige ni se corta la respuesta.
+      if (error.status === 401 && !req.url.includes('/api/auth/')) {
         jwtService.removeToken();
         router.navigate(['/auth/login']);
         return EMPTY;
