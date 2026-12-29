@@ -1,5 +1,7 @@
-import { Component, OnInit, inject, signal , ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { NIVELES, OpcionFiltro, claveGrado, coincideTexto, opcionesGrado } from '../../../shared/utils/filtros';
 import { CommonModule } from '@angular/common';
+import { RowActionsComponent, AccionFila } from '../../../shared/components/row-actions/row-actions.component';
 import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -22,7 +24,7 @@ import { MatriculaFormComponent } from '../../../shared/components/matricula-for
   selector: 'app-matriculas',
   standalone: true,
   imports: [
-    TableSkeletonComponent, CommonModule, TableModule, ButtonModule, TagModule,
+    TableSkeletonComponent, RowActionsComponent, CommonModule, TableModule, ButtonModule, TagModule,
     SkeletonModule, ToastModule, TooltipModule,
     FormsModule, SelectModule, InputNumberModule, InputTextModule,
     ModalComponent, ConfirmModalComponent, MatriculaFormComponent,
@@ -37,6 +39,54 @@ export class MatriculasComponent implements OnInit {
 
   loading = signal(true);
   matriculas = signal<MatriculaDTO[]>([]);
+  // ── Filtros combinados ──
+  searchTerm = signal('');
+  filtroNivel = signal<string | null>(null);
+  filtroGrado = signal<string | null>(null);
+  filtroAnio = signal<number | null>(null);
+  filtroEstado = signal<string | null>(null);
+  filtroPago = signal<string | null>(null);
+
+  readonly nivelesFiltro = NIVELES;
+  readonly estados: OpcionFiltro[] = [
+    { label: 'Activa', value: 'ACTIVA' }, { label: 'Inactiva', value: 'INACTIVA' }, { label: 'Finalizada', value: 'FINALIZADA' }
+  ];
+  readonly pagos: OpcionFiltro[] = [{ label: 'Pagado', value: 'PAGADO' }, { label: 'Pendiente', value: 'PENDIENTE' }];
+  readonly grados = computed<OpcionFiltro[]>(() => opcionesGrado(this.matriculas(), this.filtroNivel()));
+  readonly anios = computed(() =>
+    [...new Set(this.matriculas().map(m => m.anio))].sort((a, b) => b - a).map(a => ({ label: String(a), value: a })));
+
+  readonly hayFiltros = computed(() => !!(this.searchTerm().trim() || this.filtroNivel() || this.filtroGrado()
+    || this.filtroAnio() || this.filtroEstado() || this.filtroPago()));
+
+  readonly matriculasFiltradas = computed(() => {
+    const nivel = this.filtroNivel(), grado = this.filtroGrado(), anio = this.filtroAnio();
+    const estado = this.filtroEstado(), pago = this.filtroPago(), texto = this.searchTerm();
+    return this.matriculas().filter(m =>
+      (!nivel || m.nivel === nivel) &&
+      (!grado || claveGrado(m.nivel, m.grado) === grado) &&
+      (!anio || m.anio === anio) &&
+      (!estado || m.estado === estado) &&
+      (!pago || m.estadoPago === pago) &&
+      coincideTexto(texto, [m.estudianteNombre])
+    );
+  });
+
+  cambiarNivel(nivel: string | null) {
+    this.filtroNivel.set(nivel);
+    if (this.filtroGrado() && !this.grados().some(g => g.value === this.filtroGrado())) this.filtroGrado.set(null);
+  }
+
+  cambiarGrado(grado: string | null) {
+    this.filtroGrado.set(grado);
+    if (grado && !this.filtroNivel()) this.filtroNivel.set(grado.split('-')[0]);
+  }
+
+  limpiarFiltros() {
+    this.searchTerm.set(''); this.filtroNivel.set(null); this.filtroGrado.set(null);
+    this.filtroAnio.set(null); this.filtroEstado.set(null); this.filtroPago.set(null);
+  }
+
   showForm = signal(false);
   showConfirm = signal(false);
   showConfirmPago = signal(false);
@@ -83,6 +133,16 @@ export class MatriculasComponent implements OnInit {
       detail: `${result.length} alumno${result.length !== 1 ? 's' : ''} matriculado${result.length !== 1 ? 's' : ''} correctamente`
     });
     this.load();
+  }
+
+  /** Acciones del menú "⋯" de cada matrícula. */
+  accionesMatricula(m: MatriculaDTO): AccionFila[] {
+    return [
+      { label: 'Ver detalle', icon: 'pi pi-eye', run: () => this.verDetalle(m) },
+      { label: 'Registrar pago', icon: 'pi pi-check-circle', run: () => this.onPagarMatricula(m), oculto: m.estadoPago !== 'PENDIENTE' },
+      { label: 'Rematricular', icon: 'pi pi-refresh', run: () => this.onRematricular(m), oculto: !this.puedeRematricular(m) },
+      { label: 'Eliminar', icon: 'pi pi-trash', run: () => this.onDelete(m), peligro: true }
+    ];
   }
 
   verDetalle(m: MatriculaDTO) {

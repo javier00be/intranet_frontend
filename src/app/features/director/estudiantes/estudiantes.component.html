@@ -4,21 +4,46 @@
   <div class="page-header">
     <div class="header-left">
       <h2>Estudiantes</h2>
-      <span class="student-count">{{ filteredEstudiantes().length }} alumnos</span>
-    </div>
-    <div class="search-wrapper">
-      <i class="pi pi-search"></i>
-      <input
-        pInputText
-        [ngModel]="searchTerm()"
-        (ngModelChange)="searchTerm.set($event)"
-        placeholder="Buscar por nombre o DNI…"
-        class="search-input" />
+      <p class="page-subtitle">Busca y filtra a los alumnos por nivel, grado y sección</p>
     </div>
   </div>
 
+  <section class="data-card">
+    <div class="filter-bar" role="search">
+      <label class="data-search filter-search">
+        <i class="pi pi-search"></i>
+        <input type="search" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"
+          placeholder="Buscar por nombre, DNI o correo" aria-label="Buscar estudiantes" />
+      </label>
+      <p-select class="filter-select" [options]="niveles" optionLabel="label" optionValue="value"
+        [ngModel]="filtroNivel()" (ngModelChange)="cambiarNivel($event)"
+        placeholder="Nivel" [showClear]="true" appendTo="body" ariaLabel="Filtrar por nivel" />
+      <p-select class="filter-select" [options]="grados()" optionLabel="label" optionValue="value"
+        [ngModel]="filtroGrado()" (ngModelChange)="cambiarGrado($event)"
+        placeholder="Grado" [showClear]="true" appendTo="body" ariaLabel="Filtrar por grado"
+        emptyMessage="Sin grados" />
+      <p-select class="filter-select" [options]="secciones()" optionLabel="label" optionValue="value"
+        [ngModel]="filtroSeccion()" (ngModelChange)="filtroSeccion.set($event)"
+        placeholder="Sección" [showClear]="true" appendTo="body" ariaLabel="Filtrar por sección"
+        emptyMessage="Sin secciones" />
+    </div>
+    <div class="filter-summary">
+      <span>
+        @if (hayFiltros()) {
+          Mostrando <strong>{{ filteredEstudiantes().length }}</strong> de {{ estudiantes().length }} alumnos
+        } @else {
+          <strong>{{ estudiantes().length }}</strong> alumnos
+        }
+      </span>
+      @if (hayFiltros()) {
+        <button type="button" class="filter-clear" (click)="limpiarFiltros()">
+          <i class="pi pi-filter-slash"></i> Limpiar filtros
+        </button>
+      }
+    </div>
+
   @if (loading()) {
-    <div class="table-skeleton-card"><app-table-skeleton [filas]="6" [columnas]="[30,14,16,12,10]" [avatar]="true" /></div>
+    <app-table-skeleton [filas]="6" [columnas]="[30,14,16,12,10]" [avatar]="true" />
   } @else {
     <p-table
       [value]="filteredEstudiantes()"
@@ -62,7 +87,7 @@
               icon="pi pi-eye"
               label="Historial"
               size="small"
-              [outlined]="true"
+              [text]="true"
               (click)="verHistorial(e.id)" />
           </td>
         </tr>
@@ -72,10 +97,11 @@
         <tr>
           <td colspan="5" class="empty-state">
             <i class="pi pi-users"></i>
-            <p>No se encontraron estudiantes</p>
+            <p>No hay alumnos con estos filtros</p>
           </td>
         </tr>
       </ng-template>
     </p-table>
   }
+  </section>
 </div>

@@ -1,4 +1,3 @@
-@import url('https://unpkg.com/primeicons/primeicons.css');
 
 /* ===== Intranet Albert Einstein — Design Tokens ===== */
 :root {
@@ -1614,3 +1613,65 @@ html.dark-mode .btn-primary { background: var(--g-400) !important; color: var(--
 .escudo-login { height: 44px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
 .escudo-mark { height: 48px; }
 .lp-escudo { height: 42px; }
+
+
+// Íconos de líneas finas (Lucide) en lugar de PrimeIcons
+@import 'styles/iconos';
+
+/* ── Acciones por fila: menú "⋯" y botones-ícono discretos ── */
+.row-actions-menu.p-menu {
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, .25);
+  .p-menu-item-link { padding: 8px 10px; gap: 10px; border-radius: 6px; font-size: 13.5px; }
+  .p-menu-item-icon { font-size: 15px; color: var(--ink-3); }
+  .row-action-danger .p-menu-item-label,
+  .row-action-danger .p-menu-item-icon { color: #dc2626; }
+  .p-menu-separator { margin: 4px 0; border-top: 1px solid var(--line); }
+}
+/* Columna de acciones angosta y alineada a la derecha cuando solo tiene el menú */
+.p-datatable td:has(> app-row-actions:only-child) { width: 56px; text-align: right; }
+/* Botones de solo ícono dentro de tablas: gris, sin color de fondo, del mismo tamaño */
+.content .p-datatable .p-button.p-button-icon-only {
+  width: 32px; height: 32px; padding: 0;
+  border-radius: 6px;
+  color: var(--ink-3);
+  background: transparent;
+  border: 1px solid transparent;
+  .p-button-icon { font-size: 15px; }
+  &:not(:disabled):hover { background: var(--bg-2); color: var(--ink); border-color: var(--line); }
+  &.p-button-danger:not(:disabled):hover { color: #dc2626; }
+}
+
+/* ── Barra de filtros combinados (texto + desplegables) ── */
+.filter-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+}
+.filter-bar .filter-search { flex: 1 1 220px; width: auto; }
+.filter-bar .filter-select.p-select, .filter-bar p-select.filter-select { flex: 0 1 140px; width: 140px; min-width: 116px; }
+.filter-bar .p-select { height: 36px !important; border-radius: 6px; font-size: 13.5px; }
+.filter-bar .p-select .p-select-dropdown { width: 30px; }
+.filter-bar .p-select .p-select-clear-icon { font-size: 12px; }
+.filter-bar .p-select .p-select-label { display: flex; align-items: center; padding: 0 10px; font-size: 13.5px; }
+.filter-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 40px; padding: 6px 16px; font-size: 13px; color: var(--ink-3);
+  border-bottom: 1px solid var(--line); background: var(--bg-2);
+}
+.filter-summary strong { color: var(--ink); font-weight: 600; }
+.filter-clear {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--accent);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.filter-clear:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.filter-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 640px) {
+  .filter-bar { padding: 12px; }
+  .filter-bar .filter-search { flex-basis: 100%; }
+  .filter-bar .filter-select.p-select, .filter-bar p-select.filter-select { flex: 1 1 calc(50% - 4px); width: auto; min-width: 0; }
+  .filter-summary { padding: 6px 12px; }
+}

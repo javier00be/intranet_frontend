@@ -11,6 +11,8 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageService } from 'primeng/api';
+import { SelectModule } from 'primeng/select';
+import { NIVELES, OpcionFiltro, claveGrado, coincideTexto, opcionesGrado } from '../../../shared/utils/filtros';
 import { EstudianteService, EstudianteDTO } from '../../../core/services/estudiante.service';
 
 @Component({
@@ -19,7 +21,7 @@ import { EstudianteService, EstudianteDTO } from '../../../core/services/estudia
   standalone: true,
   imports: [
     TableSkeletonComponent, CommonModule, FormsModule, TableModule, ButtonModule,
-    TagModule, AvatarModule, SkeletonModule, ToastModule, InputTextModule
+    TagModule, AvatarModule, SkeletonModule, ToastModule, InputTextModule, SelectModule
   ],
   providers: [MessageService],
   templateUrl: './estudiantes.component.html',
@@ -33,15 +35,58 @@ export class DirectorEstudiantesComponent implements OnInit {
   loading = signal(true);
   estudiantes = signal<EstudianteDTO[]>([]);
   searchTerm = signal('');
+  filtroNivel = signal<string | null>(null);
+  filtroGrado = signal<string | null>(null);
+  filtroSeccion = signal<string | null>(null);
 
+  readonly niveles = NIVELES;
+  /** Grados que existen en los datos (del nivel elegido, si hay uno). */
+  readonly grados = computed<OpcionFiltro[]>(() => opcionesGrado(this.estudiantes(), this.filtroNivel()));
+  /** Secciones que existen dentro del nivel y grado elegidos. */
+  readonly secciones = computed<OpcionFiltro[]>(() => {
+    const set = new Set<string>();
+    for (const e of this.estudiantes()) {
+      if (this.filtroNivel() && e.nivel !== this.filtroNivel()) continue;
+      if (this.filtroGrado() && claveGrado(e.nivel, e.grado) !== this.filtroGrado()) continue;
+      if (e.seccion) set.add(e.seccion);
+    }
+    return [...set].sort().map(x => ({ label: `Sección ${x}`, value: x }));
+  });
+
+  readonly hayFiltros = computed(() =>
+    !!(this.searchTerm().trim() || this.filtroNivel() || this.filtroGrado() || this.filtroSeccion()));
+
+  /** Todos los filtros se combinan: texto + nivel + grado + sección. */
   filteredEstudiantes = computed(() => {
-    if (!this.searchTerm()) return this.estudiantes();
-    const t = this.searchTerm().toLowerCase();
+    const nivel = this.filtroNivel(), grado = this.filtroGrado(), seccion = this.filtroSeccion();
+    const texto = this.searchTerm();
     return this.estudiantes().filter(e =>
-      `${e.usuario?.nombre ?? ''} ${e.usuario?.apellido ?? ''}`.toLowerCase().includes(t) ||
-      (e.dni ?? '').toLowerCase().includes(t)
+      (!nivel || e.nivel === nivel) &&
+      (!grado || claveGrado(e.nivel, e.grado) === grado) &&
+      (!seccion || e.seccion === seccion) &&
+      coincideTexto(texto, [e.usuario?.nombre, e.usuario?.apellido, e.dni, e.usuario?.email])
     );
   });
+
+  cambiarNivel(nivel: string | null) {
+    this.filtroNivel.set(nivel);
+    // Si el grado o la sección elegidos ya no existen en el nuevo nivel, se limpian.
+    if (this.filtroGrado() && !this.grados().some(g => g.value === this.filtroGrado())) this.filtroGrado.set(null);
+    if (this.filtroSeccion() && !this.secciones().some(x => x.value === this.filtroSeccion())) this.filtroSeccion.set(null);
+  }
+
+  cambiarGrado(grado: string | null) {
+    this.filtroGrado.set(grado);
+    if (grado && !this.filtroNivel()) this.filtroNivel.set(grado.split('-')[0]);
+    if (this.filtroSeccion() && !this.secciones().some(x => x.value === this.filtroSeccion())) this.filtroSeccion.set(null);
+  }
+
+  limpiarFiltros() {
+    this.searchTerm.set('');
+    this.filtroNivel.set(null);
+    this.filtroGrado.set(null);
+    this.filtroSeccion.set(null);
+  }
 
   ngOnInit() {
     this.estudianteService.getAll().subscribe({

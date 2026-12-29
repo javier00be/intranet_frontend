@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { RowActionsComponent, AccionFila } from '../../../shared/components/row-actions/row-actions.component';
 import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -21,7 +22,7 @@ import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/
   selector: 'app-padres',
   standalone: true,
   imports: [
-    TableSkeletonComponent, CommonModule, FormsModule, TableModule, ButtonModule,
+    TableSkeletonComponent, RowActionsComponent, CommonModule, FormsModule, TableModule, ButtonModule,
     TagModule, AvatarModule,
     ToastModule, InputTextModule, PadreFormComponent, ModalComponent, ConfirmModalComponent
   ],
@@ -77,6 +78,18 @@ export class PadresComponent implements OnInit {
   showCreateDialog() {
     this.selectedPadre.set(null);
     this.displayCreate.set(true);
+  }
+
+  /** Acciones del menú "⋯" de cada padre. */
+  accionesPadre(padre: Padre): AccionFila[] {
+    const activo = padre.activo !== false;
+    return [
+      { label: 'Editar', icon: 'pi pi-pencil', run: () => this.showEditDialog(padre) },
+      { label: 'Asignar hijo', icon: 'pi pi-link', run: () => this.showAsignarHijoDialog(padre) },
+      activo
+        ? { label: 'Desactivar', icon: 'pi pi-ban', run: () => this.onToggleActivoPadre(padre), peligro: true }
+        : { label: 'Reactivar', icon: 'pi pi-check-circle', run: () => this.onToggleActivoPadre(padre) }
+    ];
   }
 
   showEditDialog(padre: Padre) {
