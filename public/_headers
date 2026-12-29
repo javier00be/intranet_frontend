@@ -1,0 +1,16 @@
+# Cloudflare Pages: que el navegador siempre pida la versión más reciente de la página.
+# Los archivos .js y .css llevan un código único en el nombre, así que pueden seguir en caché.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/auth/*
+  Cache-Control: no-cache
+/director/*
+  Cache-Control: no-cache
+/profesor/*
+  Cache-Control: no-cache
+/padre/*
+  Cache-Control: no-cache
+/estudiante/*
+  Cache-Control: no-cache

@@ -1,8 +1,10 @@
 <div class="landing">
+  <a class="lp-skip" href="#contenido">Saltar al contenido</a>
+
   <!-- Barra superior -->
   <header class="lp-header">
     <div class="lp-container lp-header-inner">
-      <a class="lp-brand" href="#inicio">
+      <a class="lp-brand" href="#inicio" (click)="cerrarMenu()">
         <img class="escudo lp-escudo" src="img/logo-escudo.png" [alt]="'Escudo del colegio ' + colegio.nombreCorto" width="34" height="42" />
         <span class="lp-brand-text">
           {{ colegio.nombre }}
@@ -10,54 +12,46 @@
         </span>
       </a>
 
-      <nav class="lp-nav" aria-label="Secciones">
-        <a href="#nosotros">Nosotros</a>
-        <a href="#niveles">Niveles</a>
-        <a href="#admision">Admisión</a>
-        <a href="#contacto">Contacto</a>
+      <nav class="lp-nav" [class.abierto]="menuAbierto()" id="lp-menu" aria-label="Secciones">
+        <a href="#nosotros" (click)="cerrarMenu()">Nosotros</a>
+        <a href="#niveles" (click)="cerrarMenu()">Niveles</a>
+        <a href="#admision" (click)="cerrarMenu()">Admisión</a>
+        <a href="#contacto" (click)="cerrarMenu()">Contacto</a>
       </nav>
 
-      @if (rutaPanel(); as panel) {
-        <a class="lp-btn lp-btn-primary" [routerLink]="panel">
-          <i class="pi pi-th-large" aria-hidden="true"></i> Ir a mi panel
-        </a>
-      } @else {
-        <a class="lp-btn lp-btn-primary" routerLink="/auth/login">
-          <i class="pi pi-sign-in" aria-hidden="true"></i> Ingresar
-        </a>
-      }
+      <div class="lp-header-actions">
+        @if (rutaPanel(); as panel) {
+          <a class="lp-btn lp-btn-primary" [routerLink]="panel">
+            <i class="pi pi-th-large" aria-hidden="true"></i> Ir a mi panel
+          </a>
+        } @else {
+          <a class="lp-btn lp-btn-primary" routerLink="/auth/login">
+            <i class="pi pi-sign-in" aria-hidden="true"></i> Ingresar
+          </a>
+        }
+        <button type="button" class="lp-menu-btn" (click)="menuAbierto.set(!menuAbierto())"
+          [attr.aria-expanded]="menuAbierto()" aria-controls="lp-menu"
+          [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'">
+          <i class="pi" [class.pi-times]="menuAbierto()" [class.pi-bars]="!menuAbierto()" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main>
+  <main id="contenido">
     <!-- Portada -->
     <section class="lp-hero" id="inicio">
       <div class="lp-container lp-hero-inner">
-        <div class="lp-hero-text">
-          <span class="lp-eyebrow">Admisión {{ colegio.anioAdmision }} abierta</span>
-          <h1>{{ colegio.lema }}</h1>
-          <p>{{ colegio.descripcion }}</p>
-          <div class="lp-hero-actions">
-            @if (rutaPanel(); as panel) {
-              <a class="lp-btn lp-btn-light lp-btn-lg" [routerLink]="panel">Ir a mi panel</a>
-            } @else {
-              <a class="lp-btn lp-btn-light lp-btn-lg" routerLink="/auth/login">Ingresar a la intranet</a>
-            }
-            <a class="lp-btn lp-btn-ghost lp-btn-lg" href="#contacto">Solicitar información</a>
-          </div>
+        <span class="lp-eyebrow"><i class="pi pi-sparkles" aria-hidden="true"></i> Admisión {{ colegio.anioAdmision }} abierta</span>
+        <h1>{{ colegio.lema }}</h1>
+        <p>{{ colegio.descripcion }}</p>
+        <div class="lp-hero-actions">
+          <a class="lp-btn lp-btn-light lp-btn-lg" href="#admision">Ver admisión {{ colegio.anioAdmision }}</a>
+          <a class="lp-btn lp-btn-ghost lp-btn-lg" [href]="whatsappUrl" target="_blank" rel="noopener">
+            <i class="pi pi-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp
+          </a>
         </div>
-
-        <div class="lp-hero-card" aria-hidden="true">
-          <div class="lp-hero-card-head">
-            <span class="lp-dot"></span><span class="lp-dot"></span><span class="lp-dot"></span>
-          </div>
-          <div class="lp-hero-card-body">
-            <div class="lp-mini-stat"><i class="pi pi-chart-bar"></i><div><strong>18</strong><span>Promedio del bimestre</span></div></div>
-            <div class="lp-mini-stat"><i class="pi pi-calendar"></i><div><strong>98%</strong><span>Asistencia</span></div></div>
-            <div class="lp-mini-stat"><i class="pi pi-wallet"></i><div><strong>Al día</strong><span>Pensiones</span></div></div>
-            <div class="lp-mini-note"><i class="pi pi-megaphone"></i> Reunión de padres el viernes a las 6:00 p. m.</div>
-          </div>
-        </div>
+        <p class="lp-hero-place"><i class="pi pi-map-marker" aria-hidden="true"></i> {{ colegio.contacto.direccion }} · {{ colegio.ciudad }}</p>
       </div>
     </section>
 
@@ -73,20 +67,48 @@
       </div>
     </section>
 
-    <!-- Nosotros -->
+    <!-- Nosotros: historia y valores -->
     <section class="lp-section" id="nosotros">
+      <div class="lp-container lp-about">
+        <div class="lp-about-text">
+          <span class="lp-kicker">Nuestra historia</span>
+          <h2>{{ colegio.historia.titulo }}</h2>
+          @for (p of colegio.historia.parrafos; track $index) {
+            <p>{{ p }}</p>
+          }
+          <ul class="lp-authorities" aria-label="Dirección del colegio">
+            @for (a of colegio.autoridades; track a.nombre) {
+              <li><span>{{ a.cargo }}</span><strong>{{ a.nombre }}</strong></li>
+            }
+          </ul>
+        </div>
+        <ol class="lp-timeline" aria-label="Momentos del colegio">
+          @for (h of colegio.historia.hitos; track h.anio) {
+            <li>
+              <span class="lp-timeline-year">{{ h.anio }}</span>
+              <div>
+                <h3>{{ h.titulo }}</h3>
+                <p>{{ h.descripcion }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
+
       <div class="lp-container">
-        <div class="lp-section-head">
-          <span class="lp-kicker">Nosotros</span>
-          <h2>Una comunidad que aprende unida</h2>
-          <p>Estudiantes, docentes y familias trabajan juntos para que cada alumno dé lo mejor de sí.</p>
+        <div class="lp-values-head">
+          <img class="escudo lp-values-escudo" src="img/logo-escudo.png" alt="" width="56" height="70" loading="lazy" />
+          <div>
+            <span class="lp-kicker">Nuestros valores</span>
+            <h2>Los que llevamos en el escudo</h2>
+          </div>
         </div>
         <div class="lp-features">
-          @for (b of colegio.beneficios; track b.titulo) {
+          @for (v of colegio.valores; track v.nombre) {
             <article class="lp-feature">
-              <span class="lp-feature-icon"><i class="pi" [class]="b.icono" aria-hidden="true"></i></span>
-              <h3>{{ b.titulo }}</h3>
-              <p>{{ b.descripcion }}</p>
+              <span class="lp-feature-icon"><i class="pi" [class]="v.icono" aria-hidden="true"></i></span>
+              <h3>{{ v.nombre }}</h3>
+              <p>{{ v.descripcion }}</p>
             </article>
           }
         </div>
@@ -99,7 +121,7 @@
         <div class="lp-section-head">
           <span class="lp-kicker">Niveles</span>
           <h2>Acompañamos cada etapa</h2>
-          <p>Un mismo proyecto educativo desde los 3 años hasta el final de la secundaria.</p>
+          <p>Educación Básica Regular completa: desde los 3 años hasta el último año de secundaria.</p>
         </div>
         <div class="lp-levels">
           @for (nivel of colegio.niveles; track nivel.nombre) {
@@ -117,12 +139,58 @@
     <!-- Admisión -->
     <section class="lp-section" id="admision">
       <div class="lp-container">
+        <div class="lp-section-head">
+          <span class="lp-kicker">Admisión {{ colegio.anioAdmision }}</span>
+          <h2>Matricúlate en tres pasos</h2>
+          <p>{{ colegio.admision.descripcion }}</p>
+        </div>
+
+        <div class="lp-admision">
+          <ol class="lp-steps">
+            @for (paso of colegio.admision.pasos; track paso.titulo; let i = $index) {
+              <li>
+                <span class="lp-step-num">{{ i + 1 }}</span>
+                <div>
+                  <h3>{{ paso.titulo }}</h3>
+                  <p>{{ paso.descripcion }}</p>
+                </div>
+              </li>
+            }
+          </ol>
+
+          <div class="lp-card">
+            <h3><i class="pi pi-file-check" aria-hidden="true"></i> Documentos</h3>
+            <ul class="lp-checklist">
+              @for (d of colegio.admision.documentos; track d) {
+                <li>{{ d }}</li>
+              }
+            </ul>
+          </div>
+
+          <div class="lp-card">
+            <h3><i class="pi pi-wallet" aria-hidden="true"></i> Costos</h3>
+            <dl class="lp-costs">
+              @for (c of colegio.admision.costos; track c.concepto) {
+                <div><dt>{{ c.concepto }}</dt><dd>{{ c.monto }}</dd></div>
+              }
+            </dl>
+            <p class="lp-note">{{ colegio.admision.notaCostos }}</p>
+          </div>
+        </div>
+
         <div class="lp-cta">
           <div>
-            <h2>Admisión {{ colegio.anioAdmision }}</h2>
-            <p>Agenda una visita, conoce nuestras aulas y resuelve tus dudas con el equipo de admisión.</p>
+            <h2>¿Quieres ser parte de este equipo ganador?</h2>
+            <p>Escríbenos y te ayudamos con la matrícula, los documentos y las vacantes.</p>
           </div>
-          <a class="lp-btn lp-btn-light lp-btn-lg" href="#contacto">Quiero más información</a>
+          <div class="lp-cta-actions">
+            <a class="lp-btn lp-btn-light lp-btn-lg" [href]="whatsappUrl" target="_blank" rel="noopener">
+              <i class="pi pi-whatsapp" aria-hidden="true"></i> WhatsApp
+            </a>
+            <a class="lp-btn lp-btn-ghost lp-btn-lg" [href]="telefonoUrl">
+              <i class="pi pi-phone" aria-hidden="true"></i> Llamar
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -132,13 +200,25 @@
       <div class="lp-container">
         <div class="lp-section-head">
           <span class="lp-kicker">Contacto</span>
-          <h2>Estamos para ayudarte</h2>
+          <h2>Visítanos o escríbenos</h2>
         </div>
         <div class="lp-contact">
-          <div class="lp-contact-item"><i class="pi pi-map-marker" aria-hidden="true"></i><div><strong>Dirección</strong><span>{{ colegio.contacto.direccion }}</span></div></div>
-          <div class="lp-contact-item"><i class="pi pi-phone" aria-hidden="true"></i><div><strong>Teléfono</strong><span>{{ colegio.contacto.telefono }}</span></div></div>
-          <div class="lp-contact-item"><i class="pi pi-envelope" aria-hidden="true"></i><div><strong>Correo</strong><a [href]="'mailto:' + colegio.contacto.correo">{{ colegio.contacto.correo }}</a></div></div>
-          <div class="lp-contact-item"><i class="pi pi-clock" aria-hidden="true"></i><div><strong>Horario de atención</strong><span>{{ colegio.contacto.horario }}</span></div></div>
+          <a class="lp-contact-item" [href]="mapaUrl" target="_blank" rel="noopener">
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
+            <div><strong>Dirección</strong><span>{{ colegio.contacto.direccion }}<br />{{ colegio.contacto.distrito }}</span><small class="lp-hours"><i class="pi pi-clock" aria-hidden="true"></i> {{ colegio.contacto.horario }}</small><em>Cómo llegar <i class="pi pi-arrow-up-right" aria-hidden="true"></i></em></div>
+          </a>
+          <a class="lp-contact-item" [href]="telefonoUrl">
+            <i class="pi pi-phone" aria-hidden="true"></i>
+            <div><strong>Teléfono</strong><span>{{ colegio.contacto.telefono }}</span></div>
+          </a>
+          <a class="lp-contact-item" [href]="whatsappUrl" target="_blank" rel="noopener">
+            <i class="pi pi-whatsapp" aria-hidden="true"></i>
+            <div><strong>WhatsApp</strong><span>{{ whatsappTexto }}</span></div>
+          </a>
+          <a class="lp-contact-item" [href]="'mailto:' + colegio.contacto.correo">
+            <i class="pi pi-envelope" aria-hidden="true"></i>
+            <div><strong>Correo</strong><span class="lp-break">{{ colegio.contacto.correo }}</span></div>
+          </a>
         </div>
       </div>
     </section>
@@ -146,8 +226,26 @@
 
   <footer class="lp-footer">
     <div class="lp-container lp-footer-inner">
-      <span>© {{ anioActual }} {{ colegio.nombre }}</span>
-      <a routerLink="/auth/login">Intranet</a>
+      <div class="lp-footer-brand">
+        <img class="escudo" src="img/logo-escudo.png" alt="" width="28" height="35" loading="lazy" />
+        <span>© {{ anioActual }} {{ colegio.nombre }} · {{ colegio.ciudad }}</span>
+      </div>
+      <nav class="lp-footer-links" aria-label="Enlaces del colegio">
+        @for (r of colegio.redes; track r.nombre) {
+          <a [href]="r.url" target="_blank" rel="noopener" [attr.aria-label]="r.nombre">
+            <i class="pi" [class]="r.icono" aria-hidden="true"></i><span>{{ r.nombre }}</span>
+          </a>
+        }
+        @if (colegio.libroReclamaciones) {
+          <a [href]="colegio.libroReclamaciones" target="_blank" rel="noopener">Libro de reclamaciones</a>
+        }
+        <a routerLink="/auth/login">Intranet</a>
+      </nav>
     </div>
   </footer>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a class="lp-wa-float" [href]="whatsappUrl" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <i class="pi pi-whatsapp" aria-hidden="true"></i><span>Escríbenos</span>
+  </a>
 </div>

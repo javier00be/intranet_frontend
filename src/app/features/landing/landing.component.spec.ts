@@ -41,4 +41,18 @@ describe('LandingComponent', () => {
       expect(el.textContent).toContain(nivel);
     }
   });
+
+  it('muestra los datos de contacto y el enlace de WhatsApp del colegio', () => {
+    const el: HTMLElement = crear(false, null).nativeElement;
+    expect(el.textContent).toContain('Calle Lenin');
+    const wa = Array.from(el.querySelectorAll('a')).find(a => a.getAttribute('href')?.startsWith('https://wa.me/51914792707'));
+    expect(wa).toBeTruthy();
+  });
+
+  it('muestra los cuatro valores del escudo', () => {
+    const el: HTMLElement = crear(false, null).nativeElement;
+    for (const v of ['Moral', 'Disciplina', 'Honestidad', 'Trabajo']) {
+      expect(el.textContent).toContain(v);
+    }
+  });
 });
