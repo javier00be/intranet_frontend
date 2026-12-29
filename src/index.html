@@ -11,6 +11,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <!-- Se ve mientras carga la aplicación; Angular lo reemplaza al arrancar -->
+    <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;font-family:system-ui,sans-serif;font-size:14px;color:#64748b;background:#f6f7fb">
+      <span style="width:22px;height:22px;border-radius:50%;border:3px solid #dde2eb;border-top-color:#4f46e5;animation:cargando .8s linear infinite"></span>
+      <span>Cargando la intranet…</span>
+    </div>
+    <style>@keyframes cargando{to{transform:rotate(360deg)}}</style>
+  </app-root>
 </body>
 </html>

@@ -7,6 +7,15 @@ import { environment } from '../../../environments/environment';
 
 const API_URL = environment.apiUrl;
 
+/** Mensaje claro cuando el servidor no responde (apagado, despertando o sin conexión). */
+export function mensajeDeConexion(error: unknown): string {
+  const status = (error as { status?: number } | null)?.status;
+  if (status === 0 || status === 502 || status === 503 || status === 504) {
+    return 'No pudimos conectar con el servidor. Si es la primera visita en un rato, puede estar iniciando: espera unos segundos y vuelve a intentar.';
+  }
+  return 'Error de conexión. Vuelve a intentar en unos segundos.';
+}
+
 function mapRole(rol: string): UserRole {
   const normalized = rol.toLowerCase();
   if (normalized === 'director' || normalized === 'profesor' || normalized === 'padre' || normalized === 'estudiante') {
@@ -101,7 +110,7 @@ export class AuthService {
       return { success: false, message: response?.message || 'Credenciales inválidas' };
     } catch (error: any) {
       this.loading.set(false);
-      return { success: false, message: error.error?.message || 'Error de conexión' };
+      return { success: false, message: error?.error?.message || mensajeDeConexion(error) };
     }
   }
 

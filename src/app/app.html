@@ -1,1 +1,22 @@
 <router-outlet />
+
+@if (navegando() && !errorCarga()) {
+  <div class="app-cargando" role="status" aria-live="polite">
+    <span class="app-spinner" aria-hidden="true"></span>
+    <span>Cargando…</span>
+  </div>
+}
+
+@if (errorCarga()) {
+  <div class="app-error" role="alert">
+    <div class="app-error-card">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      <h2>No pudimos abrir esta página</h2>
+      <p>Revisa tu conexión e inténtalo de nuevo. Si sigue igual, vuelve a iniciar sesión.</p>
+      <div class="app-error-actions">
+        <button type="button" class="btn-primary" (click)="reintentar()">Reintentar</button>
+        <button type="button" class="btn-ghost app-error-secondary" (click)="irAlLogin()">Ir al inicio de sesión</button>
+      </div>
+    </div>
+  </div>
+}
