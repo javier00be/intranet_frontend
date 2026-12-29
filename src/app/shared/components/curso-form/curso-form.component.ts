@@ -105,7 +105,7 @@ import { Curso } from '../../../core/services/curso.service';
       color: #374151;
     }
 
-    .req { color: #6366f1; }
+    .req { color: var(--accent); }
 
     .field-row {
       display: grid;

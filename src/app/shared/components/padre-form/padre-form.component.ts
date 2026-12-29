@@ -22,7 +22,7 @@ import { DniService } from '../../../core/services/dni.service';
           <label class="font-semibold text-sm">
             DNI
             @if (dniLoading()) {
-              <i class="pi pi-spin pi-spinner" style="color:#6366f1;font-size:0.75rem;margin-left:0.25rem"></i>
+              <i class="pi pi-spin pi-spinner" style="color:var(--accent);font-size:0.75rem;margin-left:0.25rem"></i>
             } @else {
               <i class="pi pi-info-circle" style="color:#9ca3af;font-size:0.75rem;margin-left:0.25rem"
                 pTooltip="Al completar 8 dígitos se autocompletan los nombres"></i>
