@@ -4,9 +4,10 @@ import { dashboardRedirectGuard } from './core/guards/redirect.guard';
 
 export const routes: Routes = [
   {
+    // Página pública del colegio; desde aquí se entra al login o al panel
     path: '',
-    redirectTo: 'auth/login',
-    pathMatch: 'full'
+    pathMatch: 'full',
+    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
   },
   {
     path: 'auth',
