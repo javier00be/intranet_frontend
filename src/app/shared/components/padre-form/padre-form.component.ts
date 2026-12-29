@@ -5,7 +5,6 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputMaskModule } from 'primeng/inputmask';
 import { PasswordModule } from 'primeng/password';
-import { TooltipModule } from 'primeng/tooltip';
 import { Padre, PadreFormOutput } from '../../../core/services/padre.service';
 import { DniService } from '../../../core/services/dni.service';
 
@@ -13,76 +12,73 @@ import { DniService } from '../../../core/services/dni.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-padre-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, InputMaskModule, PasswordModule, TooltipModule],
+  imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, InputMaskModule, PasswordModule],
   template: `
-    <form [formGroup]="padreForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4 pt-4">
+    <form [formGroup]="padreForm" (ngSubmit)="onSubmit()" class="app-form" novalidate>
+      <div class="form-section">
 
-      @if (!editMode) {
-        <div class="flex flex-col gap-2">
-          <label class="font-semibold text-sm">
-            DNI
-            @if (dniLoading()) {
-              <i class="pi pi-spin pi-spinner" style="color:var(--accent);font-size:0.75rem;margin-left:0.25rem"></i>
-            } @else {
-              <i class="pi pi-info-circle" style="color:#9ca3af;font-size:0.75rem;margin-left:0.25rem"
-                pTooltip="Al completar 8 dígitos se autocompletan los nombres"></i>
-            }
-          </label>
-          <p-inputmask mask="99999999" formControlName="dni"
-            placeholder="45678901" (onComplete)="buscarDni()" />
+        @if (!editMode) {
+          <div class="field">
+            <label for="pf-dni">
+              <span class="label-main">DNI
+                @if (dniLoading()) {
+                  <i class="pi pi-spin pi-spinner" style="color:var(--accent);font-size:0.75rem"></i>
+                }
+              </span>
+              <span class="hint">completa los nombres solo</span>
+            </label>
+            <p-inputmask inputId="pf-dni" mask="99999999" formControlName="dni"
+              placeholder="45678901" (onComplete)="buscarDni()" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="pf-nombre">Nombres <span class="req">*</span></label>
+              <input pInputText id="pf-nombre" formControlName="nombre" />
+            </div>
+            <div class="field">
+              <label for="pf-apellido">Apellidos <span class="req">*</span></label>
+              <input pInputText id="pf-apellido" formControlName="apellido" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="pf-email">Correo electrónico <span class="req">*</span></label>
+              <input pInputText id="pf-email" type="email" formControlName="email" placeholder="ejemplo@correo.com" />
+            </div>
+            <div class="field">
+              <label for="pf-pass">Contraseña temporal <span class="req">*</span></label>
+              <p-password inputId="pf-pass" formControlName="password" [feedback]="false" [toggleMask]="true"
+                styleClass="w-full" inputStyleClass="w-full" />
+            </div>
+          </div>
+        } @else {
+          <div class="form-info">
+            <span class="avatar">{{ iniciales() }}</span>
+            <div>
+              <strong>{{ padre?.usuario?.nombre }} {{ padre?.usuario?.apellido }}</strong>
+              <span>{{ padre?.usuario?.email }}</span>
+            </div>
+          </div>
+        }
+
+        <div class="field">
+          <label for="pf-tel">Teléfono <span class="req">*</span></label>
+          <p-inputmask inputId="pf-tel" mask="999-999-999" formControlName="telefono" placeholder="999-999-999" />
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <div class="flex flex-col gap-2">
-            <label class="font-semibold text-sm">Nombres</label>
-            <input pInputText formControlName="nombre" />
-          </div>
-          <div class="flex flex-col gap-2">
-            <label class="font-semibold text-sm">Apellidos</label>
-            <input pInputText formControlName="apellido" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4">
-          <div class="flex flex-col gap-2">
-            <label class="font-semibold text-sm">Correo Electrónico</label>
-            <input pInputText type="email" formControlName="email" placeholder="ejemplo@correo.com" />
-          </div>
-          <div class="flex flex-col gap-2">
-            <label class="font-semibold text-sm">Contraseña temporal</label>
-            <p-password formControlName="password" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
-          </div>
-        </div>
-      } @else {
-        <div class="info-banner">
-          <i class="pi pi-user mr-2"></i>
-          <span>{{ padre?.usuario?.nombre }} {{ padre?.usuario?.apellido }}</span>
-        </div>
-      }
-
-      <div class="flex flex-col gap-2">
-        <label class="font-semibold text-sm">Teléfono</label>
-        <p-inputmask mask="999-999-999" formControlName="telefono" placeholder="999-999-999" />
+        @if (intentoEnviar() && padreForm.invalid) {
+          <p class="form-alert"><i class="pi pi-exclamation-circle"></i> Completa los campos marcados.</p>
+        }
       </div>
 
-      <div class="flex justify-end gap-2 mt-4">
-        <p-button label="Cancelar" severity="secondary" text (click)="onCancel()" />
-        <p-button [label]="editMode ? 'Actualizar' : 'Registrar Padre'" type="submit" [disabled]="padreForm.invalid" />
+      <div class="form-footer">
+        <p-button label="Cancelar" severity="secondary" [text]="true" (click)="onCancel()" />
+        <p-button [label]="editMode ? 'Guardar cambios' : 'Registrar padre'" type="submit" />
       </div>
     </form>
-  `,
-  styles: [`
-    .info-banner {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      display: flex;
-      align-items: center;
-      color: #166534;
-      font-weight: 500;
-    }
-  `]
+  `
 })
 export class PadreFormComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -94,6 +90,7 @@ export class PadreFormComponent implements OnInit {
 
   editMode = false;
   dniLoading = signal(false);
+  intentoEnviar = signal(false);
   padreForm!: FormGroup;
 
   ngOnInit() {
@@ -132,11 +129,20 @@ export class PadreFormComponent implements OnInit {
     });
   }
 
+  iniciales(): string {
+    const n = this.padre?.usuario?.nombre?.[0] ?? '';
+    const a = this.padre?.usuario?.apellido?.[0] ?? '';
+    return (n + a).toUpperCase() || 'PF';
+  }
+
   onSubmit() {
-    if (this.padreForm.valid) {
-      const { dni, ...rest } = this.padreForm.value;
-      this.save.emit(rest as PadreFormOutput);
+    this.intentoEnviar.set(true);
+    if (this.padreForm.invalid) {
+      this.padreForm.markAllAsTouched();
+      return;
     }
+    const { dni, ...rest } = this.padreForm.value;
+    this.save.emit(rest as PadreFormOutput);
   }
 
   onCancel() {

@@ -171,48 +171,56 @@
     subtitle="Usa la misma cuenta del alumno. Solo cambian el año y el grado."
     width="520px">
     @if (showRematricula() && rematriculaDe()) {
-      <div class="rematricula-form">
-        <p class="rematricula-actual">
-          Este año: {{ rematriculaDe()!.grado }}° {{ nivelLabel(rematriculaDe()!.nivel) }} · {{ rematriculaDe()!.anio }}
-        </p>
-        <div class="form-grid">
-          <label class="form-field">
-            <span>Año escolar</span>
-            <p-inputNumber [(ngModel)]="rematricula.anio" [useGrouping]="false" [min]="2000" [max]="2100" />
-          </label>
-          <label class="form-field">
-            <span>Nivel</span>
-            <p-select [options]="niveles" [(ngModel)]="rematricula.nivel"
-              (onChange)="onNivelRematriculaChange()" appendTo="body" />
-          </label>
-          <label class="form-field">
-            <span>Grado</span>
-            <p-select [options]="gradosDe(rematricula.nivel)" [(ngModel)]="rematricula.grado" appendTo="body" />
-          </label>
-          <label class="form-field">
-            <span>Sección (opcional)</span>
-            <input pInputText [(ngModel)]="rematricula.seccion" placeholder="Se mantiene la actual" maxlength="5" />
-          </label>
-          <label class="form-field">
-            <span>Monto matrícula (S/)</span>
-            <p-inputNumber [(ngModel)]="rematricula.montoMatricula" mode="decimal" [minFractionDigits]="2" [min]="0" />
-          </label>
-          <label class="form-field">
-            <span>Mensualidad (S/)</span>
-            <p-inputNumber [(ngModel)]="rematricula.montoMensualidad" mode="decimal" [minFractionDigits]="2" [min]="0" />
-          </label>
-          <label class="form-field">
-            <span>Día de pago</span>
-            <p-inputNumber [(ngModel)]="rematricula.diaPago" [min]="1" [max]="31" />
-          </label>
+      <form class="app-form" (ngSubmit)="executeRematricula()" novalidate>
+        <div class="form-section">
+          <div class="form-info">
+            <span class="avatar"><i class="pi pi-user"></i></span>
+            <div>
+              <strong>{{ rematriculaDe()!.estudianteNombre }}</strong>
+              <span>Este año: {{ rematriculaDe()!.grado }}° {{ nivelLabel(rematriculaDe()!.nivel) }} · {{ rematriculaDe()!.anio }}</span>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="rm-anio">Año escolar</label>
+              <p-inputNumber inputId="rm-anio" name="anio" [(ngModel)]="rematricula.anio" [useGrouping]="false" [min]="2000" [max]="2100" />
+            </div>
+            <div class="field">
+              <label>Nivel</label>
+              <p-select name="nivel" [options]="niveles" [(ngModel)]="rematricula.nivel"
+                (onChange)="onNivelRematriculaChange()" appendTo="body" styleClass="w-full" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Grado</label>
+              <p-select name="grado" [options]="gradosDe(rematricula.nivel)" [(ngModel)]="rematricula.grado" appendTo="body" styleClass="w-full" />
+            </div>
+            <div class="field">
+              <label for="rm-seccion">Sección <span class="hint">opcional</span></label>
+              <input pInputText id="rm-seccion" name="seccion" [(ngModel)]="rematricula.seccion" placeholder="Se mantiene la actual" maxlength="5" />
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label for="rm-mat">Matrícula (S/)</label>
+              <p-inputNumber inputId="rm-mat" name="montoMatricula" [(ngModel)]="rematricula.montoMatricula" mode="decimal" [minFractionDigits]="2" [min]="0" />
+            </div>
+            <div class="field">
+              <label for="rm-men">Mensualidad (S/)</label>
+              <p-inputNumber inputId="rm-men" name="montoMensualidad" [(ngModel)]="rematricula.montoMensualidad" mode="decimal" [minFractionDigits]="2" [min]="0" />
+            </div>
+            <div class="field">
+              <label for="rm-dia">Día de pago</label>
+              <p-inputNumber inputId="rm-dia" name="diaPago" [(ngModel)]="rematricula.diaPago" [min]="1" [max]="31" />
+            </div>
+          </div>
         </div>
-        <div class="rematricula-actions">
-          <button class="btn-ghost" (click)="showRematricula.set(false)">Cancelar</button>
-          <button class="btn-primary" [disabled]="guardandoRematricula()" (click)="executeRematricula()">
-            <i class="pi pi-refresh"></i> Rematricular
-          </button>
+        <div class="form-footer">
+          <p-button label="Cancelar" severity="secondary" [text]="true" (click)="showRematricula.set(false)" />
+          <p-button type="submit" label="Rematricular" icon="pi pi-refresh" [loading]="guardandoRematricula()" />
         </div>
-      </div>
+      </form>
     }
   </app-modal>
 

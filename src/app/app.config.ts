@@ -9,7 +9,7 @@ import { definePreset } from '@primeng/themes';
 
 import { routes } from './app.routes';
 
-/** Tema de marca: Aura con un solo color primario (esmeralda), el mismo de toda la intranet. */
+/** Tema de marca: Aura con un solo color primario (esmeralda 700, con buen contraste), el mismo de toda la intranet. */
 const IntranetPreset = definePreset(Aura, {
   semantic: {
     primary: {
@@ -24,6 +24,14 @@ const IntranetPreset = definePreset(Aura, {
       800: '{emerald.800}',
       900: '{emerald.900}',
       950: '{emerald.950}'
+    },
+    colorScheme: {
+      light: {
+        primary: { color: '{emerald.700}', contrastColor: '#ffffff', hoverColor: '{emerald.800}', activeColor: '{emerald.900}' }
+      },
+      dark: {
+        primary: { color: '{emerald.400}', contrastColor: '{zinc.950}', hoverColor: '{emerald.300}', activeColor: '{emerald.200}' }
+      }
     }
   }
 });

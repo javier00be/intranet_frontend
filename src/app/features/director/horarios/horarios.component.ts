@@ -43,10 +43,12 @@ import { CursoService, Curso } from '../../../core/services/curso.service';
           }
         </div>
       } @else {
-        <p-tabs [value]="diaActivo()" (valueChange)="setDia($event)">
-          @for (dia of dias; track dia) {
-            <p-tab [value]="dia">{{ diaLabel(dia) }}</p-tab>
-          }
+        <p-tabs [value]="diaActivo()" (valueChange)="setDia($event)" [scrollable]="true">
+          <p-tablist>
+            @for (dia of dias; track dia) {
+              <p-tab [value]="dia">{{ diaLabel(dia) }}</p-tab>
+            }
+          </p-tablist>
         </p-tabs>
 
         <p-table
@@ -91,54 +93,55 @@ import { CursoService, Curso } from '../../../core/services/curso.service';
       [style]="{ width: '440px' }"
       [closable]="true">
 
-      <div class="dialog-form">
+      <form class="app-form" (ngSubmit)="guardar()" novalidate>
+        <div class="form-section">
         <div class="field">
-          <label>Curso *</label>
+          <label>Curso <span class="req">*</span></label>
           <p-select
             [options]="cursoOptions()"
-            [ngModel]="form.cursoId"
+            name="cursoId" [ngModel]="form.cursoId"
             (ngModelChange)="form.cursoId = $event"
             optionLabel="label"
             optionValue="value"
             placeholder="Seleccioná un curso"
-            [style]="{ width: '100%' }" />
+            styleClass="w-full" appendTo="body" />
         </div>
         <div class="field">
-          <label>Día *</label>
+          <label>Día <span class="req">*</span></label>
           <p-select
             [options]="diaOptions"
-            [ngModel]="form.dia"
+            name="dia" [ngModel]="form.dia"
             (ngModelChange)="form.dia = $event"
             optionLabel="label"
             optionValue="value"
             placeholder="Día de la semana"
-            [style]="{ width: '100%' }" />
+            styleClass="w-full" appendTo="body" />
         </div>
         <div class="field-row">
           <div class="field">
-            <label>Hora inicio *</label>
-            <input pInputText type="time" [(ngModel)]="form.horaInicio" style="width: 100%" />
+            <label>Hora inicio <span class="req">*</span></label>
+            <input pInputText type="time" name="horaInicio" [(ngModel)]="form.horaInicio" />
           </div>
           <div class="field">
-            <label>Hora fin *</label>
-            <input pInputText type="time" [(ngModel)]="form.horaFin" style="width: 100%" />
+            <label>Hora fin <span class="req">*</span></label>
+            <input pInputText type="time" name="horaFin" [(ngModel)]="form.horaFin" />
           </div>
         </div>
         <div class="field">
           <label>Salón</label>
-          <input pInputText [(ngModel)]="form.salon" placeholder="Ej: Aula 3B" style="width: 100%" />
+          <input pInputText name="salon" [(ngModel)]="form.salon" placeholder="Ej: Aula 3B" />
         </div>
-      </div>
-
-      <ng-template pTemplate="footer">
+        </div>
+        <div class="form-footer">
         <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="cerrarDialog()" />
         <p-button
           [label]="editando() ? 'Guardar cambios' : 'Crear'"
           icon="pi pi-check"
-          (onClick)="guardar()"
+          type="submit"
           [loading]="saving()"
           [disabled]="!form.cursoId || !form.dia || !form.horaInicio || !form.horaFin" />
-      </ng-template>
+        </div>
+      </form>
     </p-dialog>
   `,
   styles: [`
@@ -151,12 +154,6 @@ import { CursoService, Curso } from '../../../core/services/curso.service';
     .td-hora    { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); font-weight: 500; }
     .td-actions { display: flex; justify-content: flex-end; gap: 0.25rem; }
     .empty-msg  { text-align: center; color: var(--ink-4); padding: 2.5rem; }
-
-    .dialog-form { display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem 0; }
-    .field { display: flex; flex-direction: column; gap: 0.4rem; }
-    .field label { font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); }
-    .field-row { display: flex; gap: 1rem; }
-    .field-row .field { flex: 1; }
   `]
 })
 export class DirectorHorariosComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -14,7 +14,7 @@ import { Curso } from '../../../core/services/curso.service';
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, ButtonModule, InputTextModule, SelectModule, MultiSelectModule, TextareaModule],
   template: `
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="app-form" novalidate>
 
       <div class="form-section">
         <span class="section-label">Información del curso</span>
@@ -49,6 +49,9 @@ import { Curso } from '../../../core/services/curso.service';
               [disabled]="!form.get('nivel')?.value"
               display="chip"
               appendTo="body" />
+            @if (intentoEnviar() && !selectedGrados.length) {
+              <span class="grados-error">Elige al menos un grado.</span>
+            }
           </div>
         </div>
 
@@ -69,64 +72,16 @@ import { Curso } from '../../../core/services/curso.service';
         <p-button label="Cancelar" severity="secondary" [text]="true" (click)="onCancel()" />
         <p-button
           [label]="editMode ? 'Guardar cambios' : 'Crear curso'"
-          type="submit"
-          [disabled]="form.invalid || !selectedGrados.length" />
+          type="submit" />
       </div>
     </form>
   `,
   styles: [`
-    form { display: flex; flex-direction: column; gap: 0; }
-
-    .form-section {
-      padding: 1.5rem 1.75rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .section-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #9ca3af;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.375rem;
-      flex: 1;
-    }
-
-    .field label {
-      font-size: 0.8125rem;
-      font-weight: 500;
-      color: #374151;
-    }
-
-    .req { color: var(--accent); }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.875rem;
-    }
-
-    .form-footer {
-      padding: 1rem 1.75rem 1.5rem;
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.5rem;
-    }
-
     :host ::ng-deep input.p-inputtext,
     :host ::ng-deep textarea.p-textarea,
-    :host ::ng-deep .p-select {
-      width: 100%;
-      border-radius: 8px;
-      font-size: 0.875rem;
-    }
+    :host ::ng-deep .p-select,
+    :host ::ng-deep .p-multiselect { width: 100%; }
+    .grados-error { font-size: 12px; color: var(--err); }
   `]
 })
 export class CursoFormComponent implements OnInit {
@@ -139,6 +94,7 @@ export class CursoFormComponent implements OnInit {
   editMode = false;
   gradosDisponibles: { label: string; value: number }[] = [];
   selectedGrados: number[] = [];
+  intentoEnviar = signal(false);
 
   form!: FormGroup;
 
@@ -186,7 +142,11 @@ export class CursoFormComponent implements OnInit {
   }
 
   onSubmit() {
-    if (this.form.invalid || !this.selectedGrados.length) return;
+    this.intentoEnviar.set(true);
+    if (this.form.invalid || !this.selectedGrados.length) {
+      this.form.markAllAsTouched();
+      return;
+    }
     const val = this.form.value;
     const curso: Curso = {
       ...(this.curso?.id ? { id: this.curso.id } : {}),

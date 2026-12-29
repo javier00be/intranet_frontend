@@ -41,14 +41,14 @@ import { DniService } from '../../../core/services/dni.service';
         </div>
       </div>
 
-      <form [formGroup]="form">
+      <form [formGroup]="form" (ngSubmit)="onEnter()" class="app-form" novalidate>
 
         <!-- PASO 1: Datos del padre -->
         @if (step() === 1) {
           <div class="form-section" formGroupName="padre">
             <span class="section-label">Datos del padre / tutor</span>
 
-            <div class="field-row">
+            <div class="field-row-3">
               <div class="field">
                 <label>
                   DNI <span class="req">*</span>
@@ -79,7 +79,7 @@ import { DniService } from '../../../core/services/dni.service';
               </div>
             </div>
 
-            <div class="field-row">
+            <div class="field-row-3">
               <div class="field">
                 <label>Nombre <span class="req">*</span></label>
                 <input pInputText formControlName="nombre" placeholder="Se completa con el DNI" />
@@ -100,7 +100,7 @@ import { DniService } from '../../../core/services/dni.service';
               </div>
             </div>
 
-            <div class="field-row-half">
+            <div class="field-row">
               <div class="field">
                 <label>Contraseña <span class="req">*</span></label>
                 <p-password formControlName="password" [feedback]="false" [toggleMask]="true"
@@ -114,7 +114,7 @@ import { DniService } from '../../../core/services/dni.service';
 
           <div class="form-footer">
             <p-button label="Cancelar" severity="secondary" [text]="true" (click)="cancel.emit()" />
-            <p-button label="Siguiente" icon="pi pi-arrow-right" iconPos="right" (click)="nextStep1()" />
+            <p-button type="submit" label="Siguiente" icon="pi pi-arrow-right" iconPos="right" />
           </div>
         }
 
@@ -122,7 +122,7 @@ import { DniService } from '../../../core/services/dni.service';
         @if (step() === 2) {
           <div class="form-section">
             <span class="section-label">Configuración de pagos</span>
-            <div class="field-row-half">
+            <div class="field-row">
               <div class="field">
                 <label>Día de cobro mensual <span class="req">*</span></label>
                 <input pInputText type="number" formControlName="diaPago"
@@ -151,7 +151,7 @@ import { DniService } from '../../../core/services/dni.service';
                   }
                 </div>
 
-                <div class="field-row">
+                <div class="field-row-3">
                   <div class="field">
                     <label>
                       DNI <span class="req">*</span>
@@ -177,7 +177,7 @@ import { DniService } from '../../../core/services/dni.service';
                   </div>
                 </div>
 
-                <div class="field-row">
+                <div class="field-row-3">
                   <div class="field">
                     <label>Nombre <span class="req">*</span></label>
                     <input pInputText formControlName="nombre" placeholder="Se completa con el DNI" />
@@ -192,7 +192,7 @@ import { DniService } from '../../../core/services/dni.service';
                   </div>
                 </div>
 
-                <div class="field-row">
+                <div class="field-row-3">
                   <div class="field">
                     <label>Nivel <span class="req">*</span></label>
                     <p-select [options]="niveles" formControlName="nivel"
@@ -215,7 +215,7 @@ import { DniService } from '../../../core/services/dni.service';
                   </div>
                 </div>
 
-                <div class="field-row">
+                <div class="field-row-3">
                   <div class="field">
                     <label>Monto matrícula <span class="req">*</span></label>
                     <input pInputText type="number" formControlName="montoMatricula" placeholder="S/ 0.00" />
@@ -230,7 +230,7 @@ import { DniService } from '../../../core/services/dni.service';
                   </div>
                 </div>
 
-                <div class="field-row-half">
+                <div class="field-row">
                   <div class="field">
                     <label>Fecha de nacimiento</label>
                     <p-datepicker formControlName="fechaNacimiento"
@@ -248,7 +248,7 @@ import { DniService } from '../../../core/services/dni.service';
 
           <div class="form-footer">
             <p-button label="Anterior" icon="pi pi-arrow-left" severity="secondary" [text]="true" (click)="step.set(1)" />
-            <p-button label="Siguiente" icon="pi pi-arrow-right" iconPos="right" (click)="nextStep2()" />
+            <p-button type="submit" label="Siguiente" icon="pi pi-arrow-right" iconPos="right" />
           </div>
         }
 
@@ -297,7 +297,7 @@ import { DniService } from '../../../core/services/dni.service';
             }
 
             @if (errorSubmit()) {
-              <div class="error-banner">
+              <div class="form-alert">
                 <i class="pi pi-exclamation-triangle"></i> {{ errorSubmit() }}
               </div>
             }
@@ -306,8 +306,8 @@ import { DniService } from '../../../core/services/dni.service';
           <div class="form-footer">
             <p-button label="Anterior" icon="pi pi-arrow-left" severity="secondary" [text]="true"
               (click)="step.set(2)" [disabled]="loading()" />
-            <p-button label="Confirmar matrícula" icon="pi pi-check"
-              (click)="submit()" [loading]="loading()" />
+            <p-button type="submit" label="Confirmar matrícula" icon="pi pi-check"
+              [loading]="loading()" />
           </div>
         }
 
@@ -317,96 +317,78 @@ import { DniService } from '../../../core/services/dni.service';
   styles: [`
     .mf-root { display: flex; flex-direction: column; }
 
-    /* Steps */
+    /* Pasos */
     .steps {
-      display: flex; align-items: center; padding: 1.25rem 1.75rem 1rem;
-      border-bottom: 1px solid #f3f4f6;
+      display: flex; align-items: center; gap: 0;
+      margin: 0 24px 16px; padding: 10px 14px;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--muted-bg);
     }
-    .step { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+    .step { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .step-num {
-      width: 26px; height: 26px; border-radius: 50%; border: 2px solid #e5e7eb;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.75rem; font-weight: 700; color: #9ca3af; transition: all 0.2s;
+      width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--line-2);
+      display: grid; place-items: center; background: var(--bg);
+      font-size: 11px; font-weight: 600; color: var(--ink-3); transition: all .15s;
     }
-    .step-lbl { font-size: 0.8125rem; color: #9ca3af; font-weight: 500; }
-    .step.active .step-num { border-color: var(--accent); background: var(--accent); color: white; }
-    .step.active .step-lbl { color: var(--accent); font-weight: 600; }
-    .step.done .step-num  { border-color: #10b981; background: #10b981; color: white; }
-    .step.done .step-lbl  { color: #10b981; }
-    .step-line { flex: 1; height: 2px; background: #e5e7eb; margin: 0 0.75rem; transition: background 0.2s; }
-    .step-line.done { background: #10b981; }
+    .step-lbl { font-size: 13px; color: var(--ink-3); font-weight: 500; }
+    .step.active .step-num { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .step.active .step-lbl { color: var(--ink); font-weight: 600; }
+    .step.done .step-num  { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+    .step.done .step-lbl  { color: var(--ink-2); }
+    .step-line { flex: 1; height: 1px; background: var(--line-2); margin: 0 12px; }
+    .step-line.done { background: var(--accent); }
 
-    /* Section */
-    .form-section { padding: 1.25rem 1.75rem; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; max-height: 60vh; }
-    .section-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9ca3af; }
+    .form-section { overflow-y: auto; max-height: 60vh; }
 
-    /* Fields */
-    .field-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.875rem; }
-    .field-row-half { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; }
-    .field { display: flex; flex-direction: column; gap: 0.375rem; }
-    .field label { font-size: 0.8125rem; font-weight: 500; color: #374151; }
-    .req { color: var(--accent); }
-    .field-error { color: #e11d48; font-size: 0.75rem; }
-
-    /* Alumno card */
+    /* Tarjeta de alumno */
     .alumno-card {
-      border: 1.5px solid #e5e7eb; border-radius: 12px;
-      padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.875rem;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-bg);
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
     }
-    .alumno-card:focus-within { border-color: var(--g-300); }
+    .alumno-card:focus-within { border-color: var(--line-2); }
     .alumno-header { display: flex; justify-content: space-between; align-items: center; }
-    .alumno-title { font-size: 0.875rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
-    .alumno-preview { font-weight: 400; color: #9ca3af; }
+    .alumno-title { font-size: 14px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+    .alumno-preview { font-weight: 400; color: var(--ink-3); }
 
     .btn-add-alumno {
-      display: flex; align-items: center; gap: 0.5rem; justify-content: center;
-      padding: 0.625rem; border: 2px dashed var(--g-200); border-radius: 10px;
-      background: transparent; color: var(--accent); font-size: 0.875rem; font-weight: 500;
-      cursor: pointer; transition: all 0.15s;
+      display: flex; align-items: center; gap: 8px; justify-content: center;
+      height: 40px; border: 1px dashed var(--line-2); border-radius: var(--radius-sm);
+      background: transparent; color: var(--ink-2); font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: background .15s, border-color .15s;
     }
-    .btn-add-alumno:hover { background: var(--g-50); border-color: var(--accent); }
+    .btn-add-alumno:hover { background: var(--bg-3); border-color: var(--accent); color: var(--ink); }
 
-    /* Summary */
-    .summary-card { border: 1.5px solid #e5e7eb; border-radius: 12px; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    .summary-alumno { border-color: var(--g-100); background: #fafafa; }
-    .summary-title { font-size: 0.8125rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 0.375rem; }
-    .summary-name { font-size: 1rem; font-weight: 600; color: #111827; }
-    .summary-meta { font-size: 0.8125rem; color: #6b7280; }
-    .summary-tags { display: flex; gap: 0.375rem; flex-wrap: wrap; }
-    .summary-hint { font-size: 0.75rem; color: #9ca3af; display: flex; align-items: center; gap: 0.375rem; }
+    /* Resumen */
+    .summary-card {
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .summary-alumno { background: var(--muted-bg); }
+    .summary-title { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+    .summary-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .summary-meta { font-size: 13px; color: var(--ink-3); }
+    .summary-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .summary-hint { font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
     .summary-divider {
-      text-align: center; font-size: 0.8125rem; font-weight: 600; color: #6b7280;
-      padding: 0.25rem 0; border-top: 1px dashed #e5e7eb; border-bottom: 1px dashed #e5e7eb;
+      text-align: center; font-size: 13px; font-weight: 500; color: var(--ink-3);
+      padding: 4px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line);
     }
 
-    /* Error */
-    .error-banner {
-      display: flex; align-items: center; gap: 0.5rem;
-      background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px;
-      padding: 0.625rem 0.875rem; font-size: 0.8125rem; color: #e11d48;
-    }
+    .dni-spin { color: var(--accent); font-size: 12px; }
+    .dni-hint { color: var(--ink-4); font-size: 12px; cursor: default; margin-left: auto; }
+    .alumno-section { padding-top: 16px; }
 
-    /* Footer */
-    .form-footer {
-      display: flex; justify-content: flex-end; gap: 0.5rem;
-      padding: 1rem 1.75rem; border-top: 1px solid #f3f4f6;
-    }
-
-    .dni-spin { color: var(--accent); margin-left: 0.375rem; font-size: 0.75rem; }
-    .dni-hint { color: #9ca3af; margin-left: 0.375rem; font-size: 0.75rem; cursor: default; }
-    .field-hint { font-size: 0.75rem; color: #9ca3af; }
-    .alumno-section { border-top: 1px solid #f3f4f6; }
-
-    /* PrimeNG overrides */
     :host ::ng-deep input.p-inputtext,
     :host ::ng-deep .p-inputmask,
     :host ::ng-deep .p-select,
-    :host ::ng-deep .p-password input {
-      width: 100%; border-radius: 8px; font-size: 0.875rem;
+    :host ::ng-deep .p-password,
+    :host ::ng-deep .p-password input,
+    :host ::ng-deep .p-datepicker,
+    :host ::ng-deep .p-datepicker input { width: 100%; }
+
+    @media (max-width: 560px) {
+      .step-lbl { display: none; }
+      .steps { margin-inline: 16px; }
     }
-    :host ::ng-deep .p-password { width: 100%; }
-    :host ::ng-deep .p-datepicker { width: 100%; }
-    :host ::ng-deep .p-datepicker input { width: 100%; border-radius: 8px; font-size: 0.875rem; }
   `]
 })
 export class MatriculaFormComponent implements OnInit {
@@ -530,6 +512,15 @@ export class MatriculaFormComponent implements OnInit {
 
   onNivelChange(i: number): void {
     this.alumnoGroups[i].get('grado')?.setValue(null);
+  }
+
+  /** Enter en cualquier campo: avanza al siguiente paso o confirma en el último. */
+  onEnter(): void {
+    if (this.loading()) return;
+    const paso = this.step();
+    if (paso === 1) this.nextStep1();
+    else if (paso === 2) this.nextStep2();
+    else this.submit();
   }
 
   nextStep1(): void {

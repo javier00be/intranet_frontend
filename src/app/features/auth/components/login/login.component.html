@@ -38,6 +38,14 @@
   <!-- Right: login form -->
   <div class="login-right">
     <div class="login-form-container">
+      <div class="login-mark">
+        <span class="mark">AE</span>
+        <div>
+          <strong>Colegio Albert Einstein</strong>
+          <small>Intranet escolar</small>
+        </div>
+      </div>
+
       <div class="form-header">
         <h2>Iniciar sesión</h2>
         <p>Ingresa con tus credenciales institucionales.</p>
@@ -47,12 +55,16 @@
         <p-message severity="error" [text]="error()" styleClass="w-full mb-4" />
       }
 
+      <form (ngSubmit)="onLogin()" novalidate>
       <div class="form-fields">
         <div class="field-container">
           <label for="email">Correo electrónico</label>
           <input
             pInputText
             id="email"
+            name="email"
+            type="email"
+            autocomplete="username"
             [ngModel]="email()"
             (ngModelChange)="email.set($event)"
             placeholder="usuario.apellido&#64;aeinstein.edu.pe"
@@ -60,9 +72,12 @@
         </div>
 
         <div class="field-container">
-          <label for="password">Contraseña</label>
+          <label for="password-input">Contraseña</label>
           <p-password
             id="password"
+            inputId="password-input"
+            name="password"
+            autocomplete="current-password"
             [ngModel]="password()"
             (ngModelChange)="password.set($event)"
             [feedback]="false"
@@ -80,10 +95,11 @@
 
       <p-button
         label="Entrar"
-        (onClick)="onLogin()"
+        type="submit"
         [loading]="authService.isLoading()"
         styleClass="w-full login-btn"
         size="large" />
+      </form>
 
       @if (mostrarCuentasDemo) {
         <p-divider align="center">

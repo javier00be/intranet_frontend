@@ -46,18 +46,18 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
       </div>
 
       @if (selectedCursoId()) {
-        <div class="nueva-tarea-form">
+        <form class="nueva-tarea-form" (ngSubmit)="crearTarea()" novalidate>
           <h4>Nueva tarea</h4>
           <input #fileInput type="file" style="display:none" (change)="onFileSelected($event)" />
 
           <div class="form-row">
             <input
               pInputText
-              [(ngModel)]="form.titulo"
+              name="titulo" [(ngModel)]="form.titulo"
               placeholder="Título de la tarea"
               style="flex: 1" />
             <p-datepicker
-              [(ngModel)]="form.fechaEntrega"
+              name="fechaEntrega" [(ngModel)]="form.fechaEntrega"
               dateFormat="dd/mm/yy"
               placeholder="Fecha de entrega"
               [style]="{ width: '180px' }" />
@@ -69,25 +69,25 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
             @if (selectedFile()) {
               <span class="file-chip">
                 <i class="pi pi-file"></i> {{ selectedFile()!.name }}
-                <button class="chip-remove" (click)="clearFile(); fileInput.value = ''">×</button>
+                <button type="button" class="chip-remove" aria-label="Quitar archivo" (click)="clearFile(); fileInput.value = ''">×</button>
               </span>
             }
             <p-button
+              type="submit"
               label="Agregar"
               icon="pi pi-plus"
-              (onClick)="crearTarea()"
               [loading]="saving()"
               [disabled]="!form.titulo.trim()" />
           </div>
           <div class="form-row">
             <textarea
               pTextarea
-              [(ngModel)]="form.descripcion"
+              name="descripcion" [(ngModel)]="form.descripcion"
               placeholder="Descripción (opcional)"
               rows="2"
               style="flex: 1; resize: vertical"></textarea>
           </div>
-        </div>
+        </form>
 
         @if (loading()) {
           <div>

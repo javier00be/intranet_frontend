@@ -10,7 +10,7 @@
   </div>
 
   <p-card>
-    <div *ngIf="isLoading()" class="flex justify-center p-8">
+    <div *ngIf="isLoading()" class="loading-box">
       <p-progressspinner styleClass="w-16 h-16" />
     </div>
 
@@ -98,8 +98,9 @@
     width="540px">
     @if (displayCursos()) {
       @if (loadingCursos()) {
-        <div class="flex justify-center p-8"><p-progressspinner styleClass="w-10 h-10" /></div>
+        <div class="loading-box"><p-progressspinner styleClass="w-10 h-10" /></div>
       } @else {
+        <form (ngSubmit)="guardarAsignacion()" novalidate>
         <div class="cursos-list">
           @if (cursosPorNivel().length === 0) {
             <p class="empty-msg">No hay cursos creados todavía.</p>
@@ -113,7 +114,7 @@
               </div>
               @for (curso of grupo.cursos; track curso.id) {
                 <label class="curso-row" [class.selected]="isCursoSelected(curso.id!)">
-                  <p-checkbox [binary]="true" [ngModel]="isCursoSelected(curso.id!)" (ngModelChange)="toggleCurso(curso, $event)" />
+                  <p-checkbox [binary]="true" [ngModel]="isCursoSelected(curso.id!)" [ngModelOptions]="{ standalone: true }" (ngModelChange)="toggleCurso(curso, $event)" />
                   <div class="curso-row-info">
                     <span class="curso-row-nombre">{{ curso.nombre }}</span>
                     <span class="curso-row-meta">
@@ -133,9 +134,10 @@
           <span class="selected-count">{{ cursosSeleccionados().size }} seleccionado{{ cursosSeleccionados().size !== 1 ? 's' : '' }}</span>
           <div class="footer-btns">
             <p-button label="Cancelar" severity="secondary" [text]="true" (click)="displayCursos.set(false)" />
-            <p-button label="Guardar asignación" icon="pi pi-check" [loading]="guardandoCursos()" (click)="guardarAsignacion()" />
+            <p-button type="submit" label="Guardar asignación" icon="pi pi-check" [loading]="guardandoCursos()" />
           </div>
         </div>
+        </form>
       }
     }
   </app-modal>

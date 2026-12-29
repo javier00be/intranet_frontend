@@ -5,7 +5,6 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputMaskModule } from 'primeng/inputmask';
 import { PasswordModule } from 'primeng/password';
-import { TooltipModule } from 'primeng/tooltip';
 import { Profesor, ProfesorFormOutput } from '../../../core/services/profesor.service';
 import { DniService } from '../../../core/services/dni.service';
 
@@ -13,125 +12,73 @@ import { DniService } from '../../../core/services/dni.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-profesor-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, InputMaskModule, PasswordModule, TooltipModule],
+  imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, InputMaskModule, PasswordModule],
   template: `
-    <form [formGroup]="profeForm" (ngSubmit)="onSubmit()" class="form-body">
+    <form [formGroup]="profeForm" (ngSubmit)="onSubmit()" class="app-form" novalidate>
+      <div class="form-section">
 
-      @if (!editMode) {
+        @if (!editMode) {
+          <div class="field">
+            <label for="prf-dni">
+              <span class="label-main">DNI
+                @if (dniLoading()) {
+                  <i class="pi pi-spin pi-spinner" style="color:var(--accent);font-size:0.75rem"></i>
+                }
+              </span>
+              <span class="hint">completa los nombres solo</span>
+            </label>
+            <p-inputmask inputId="prf-dni" mask="99999999" formControlName="dni"
+              placeholder="45678901" (onComplete)="buscarDni()" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="prf-nombre">Nombres <span class="req">*</span></label>
+              <input pInputText id="prf-nombre" formControlName="nombre" />
+            </div>
+            <div class="field">
+              <label for="prf-apellido">Apellidos <span class="req">*</span></label>
+              <input pInputText id="prf-apellido" formControlName="apellido" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="prf-email">Correo electrónico <span class="req">*</span></label>
+              <input pInputText id="prf-email" type="email" formControlName="email" placeholder="ejemplo@colegio.edu" />
+            </div>
+            <div class="field">
+              <label for="prf-pass">Contraseña temporal <span class="req">*</span></label>
+              <p-password inputId="prf-pass" formControlName="password" [feedback]="false" [toggleMask]="true"
+                styleClass="w-full" inputStyleClass="w-full" />
+            </div>
+          </div>
+        } @else {
+          <div class="form-info">
+            <span class="avatar">{{ iniciales() }}</span>
+            <div>
+              <strong>{{ profesor?.usuario?.nombre }} {{ profesor?.usuario?.apellido }}</strong>
+              <span>{{ profesor?.usuario?.email }}</span>
+            </div>
+          </div>
+        }
+
         <div class="field">
-          <label>
-            DNI
-            @if (dniLoading()) {
-              <i class="pi pi-spin pi-spinner field-icon accent"></i>
-            } @else {
-              <i class="pi pi-info-circle field-icon muted"
-                pTooltip="Al completar 8 dígitos se autocompletan los nombres"></i>
-            }
-          </label>
-          <p-inputmask mask="99999999" formControlName="dni"
-            placeholder="45678901" (onComplete)="buscarDni()" />
+          <label for="prf-tel">Teléfono <span class="req">*</span></label>
+          <p-inputmask inputId="prf-tel" mask="999-999-999" formControlName="telefono" placeholder="999-999-999" />
         </div>
 
-        <div class="row-2">
-          <div class="field">
-            <label>Nombres</label>
-            <input pInputText formControlName="nombre" />
-          </div>
-          <div class="field">
-            <label>Apellidos</label>
-            <input pInputText formControlName="apellido" />
-          </div>
-        </div>
-
-        <div class="row-2">
-          <div class="field">
-            <label>Correo Electrónico</label>
-            <input pInputText type="email" formControlName="email" placeholder="ejemplo@colegio.edu" />
-          </div>
-          <div class="field">
-            <label>Contraseña temporal</label>
-            <p-password formControlName="password" [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full" />
-          </div>
-        </div>
-      } @else {
-        <div class="info-banner">
-          <i class="pi pi-user"></i>
-          <span>{{ profesor?.usuario?.nombre }} {{ profesor?.usuario?.apellido }}</span>
-        </div>
-      }
-
-      <div class="field">
-        <label>Teléfono</label>
-        <p-inputmask mask="999-999-999" formControlName="telefono" placeholder="999-999-999" />
+        @if (intentoEnviar() && profeForm.invalid) {
+          <p class="form-alert"><i class="pi pi-exclamation-circle"></i> Completa los campos marcados.</p>
+        }
       </div>
 
       <div class="form-footer">
-        <p-button label="Cancelar" severity="secondary" text (click)="onCancel()" />
-        <p-button [label]="editMode ? 'Actualizar' : 'Registrar Profesor'" type="submit" [disabled]="profeForm.invalid" />
+        <p-button label="Cancelar" severity="secondary" [text]="true" (click)="onCancel()" />
+        <p-button [label]="editMode ? 'Guardar cambios' : 'Registrar profesor'" type="submit" />
       </div>
     </form>
-  `,
-  styles: [`
-    .form-body {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      padding: 1.5rem 1.75rem 1.75rem;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.375rem;
-    }
-
-    .field label {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--ink-2);
-    }
-
-    .field-icon {
-      font-size: 0.75rem;
-      margin-left: 0.25rem;
-    }
-    .field-icon.accent { color: var(--accent); }
-    .field-icon.muted  { color: var(--ink-4); }
-
-    .info-banner {
-      background: var(--accent-soft);
-      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--accent);
-      font-weight: 500;
-    }
-
-    .form-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
-
-    :host ::ng-deep input.p-inputtext,
-    :host ::ng-deep .p-inputmask,
-    :host ::ng-deep .p-password,
-    :host ::ng-deep .p-select {
-      width: 100%;
-      border-radius: 8px;
-      font-size: 0.875rem;
-    }
-  `]
+  `
 })
 export class ProfesorFormComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -143,6 +90,7 @@ export class ProfesorFormComponent implements OnInit {
 
   editMode = false;
   dniLoading = signal(false);
+  intentoEnviar = signal(false);
   profeForm!: FormGroup;
 
   ngOnInit() {
@@ -181,11 +129,20 @@ export class ProfesorFormComponent implements OnInit {
     });
   }
 
+  iniciales(): string {
+    const n = this.profesor?.usuario?.nombre?.[0] ?? '';
+    const a = this.profesor?.usuario?.apellido?.[0] ?? '';
+    return (n + a).toUpperCase() || 'PR';
+  }
+
   onSubmit() {
-    if (this.profeForm.valid) {
-      const { dni, ...rest } = this.profeForm.value;
-      this.save.emit(rest as ProfesorFormOutput);
+    this.intentoEnviar.set(true);
+    if (this.profeForm.invalid) {
+      this.profeForm.markAllAsTouched();
+      return;
     }
+    const { dni, ...rest } = this.profeForm.value;
+    this.save.emit(rest as ProfesorFormOutput);
   }
 
   onCancel() {

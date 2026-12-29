@@ -43,12 +43,13 @@ type Estado = 'PLANIFICACION' | 'ACTIVO' | 'CERRADO';
       </div>
 
       @if (showForm()) {
-        <div class="form-card">
+        <form class="form-card" (ngSubmit)="crear()" novalidate>
           <h4>Registrar nuevo año lectivo</h4>
           <div class="form-grid">
             <div class="field">
               <label>Año *</label>
               <p-inputnumber
+                name="anio"
                 [ngModel]="form.anio"
                 (ngModelChange)="form.anio = $event"
                 [useGrouping]="false"
@@ -58,6 +59,7 @@ type Estado = 'PLANIFICACION' | 'ACTIVO' | 'CERRADO';
             <div class="field">
               <label>Fecha inicio</label>
               <p-datepicker
+                name="fechaInicio"
                 [ngModel]="formFechaInicio()"
                 (ngModelChange)="formFechaInicio.set($event)"
                 dateFormat="dd/mm/yy"
@@ -67,6 +69,7 @@ type Estado = 'PLANIFICACION' | 'ACTIVO' | 'CERRADO';
             <div class="field">
               <label>Fecha fin</label>
               <p-datepicker
+                name="fechaFin"
                 [ngModel]="formFechaFin()"
                 (ngModelChange)="formFechaFin.set($event)"
                 dateFormat="dd/mm/yy"
@@ -77,6 +80,7 @@ type Estado = 'PLANIFICACION' | 'ACTIVO' | 'CERRADO';
               <label>Descripción</label>
               <textarea
                 pTextarea
+                name="descripcion"
                 [(ngModel)]="form.descripcion"
                 placeholder="Descripción opcional"
                 rows="2"
@@ -86,13 +90,13 @@ type Estado = 'PLANIFICACION' | 'ACTIVO' | 'CERRADO';
           <div class="form-actions">
             <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="toggleForm()" />
             <p-button
+              type="submit"
               label="Guardar"
               icon="pi pi-check"
-              (onClick)="crear()"
               [loading]="saving()"
               [disabled]="!form.anio" />
           </div>
-        </div>
+        </form>
       }
 
       @if (loading()) {

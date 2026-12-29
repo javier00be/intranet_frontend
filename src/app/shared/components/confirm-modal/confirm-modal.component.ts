@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output , ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { ButtonSeverity } from 'primeng/button';
 import { ModalComponent } from '../modal/modal.component';
@@ -7,61 +8,33 @@ import { ModalComponent } from '../modal/modal.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-confirm-modal',
   standalone: true,
-  imports: [ButtonModule, ModalComponent],
+  imports: [FormsModule, ButtonModule, ModalComponent],
   template: `
     <app-modal [(visible)]="visible" [title]="title" width="420px" (visibleChange)="onVisibleChange($event)">
       @if (visible) {
-        <div class="confirm-body">
-          <div class="confirm-icon">
-            <i class="pi pi-exclamation-triangle"></i>
+        <form class="app-form" (ngSubmit)="onConfirm()">
+          <div class="form-section">
+            <div class="confirm-row">
+              <span class="confirm-icon"><i class="pi pi-exclamation-triangle"></i></span>
+              <p class="confirm-message">{{ message }}</p>
+            </div>
           </div>
-          <p class="confirm-message">{{ message }}</p>
-          <div class="confirm-footer">
+          <div class="form-footer">
             <p-button label="Cancelar" severity="secondary" [text]="true" (click)="onCancel()" />
-            <p-button [label]="confirmLabel" [severity]="confirmSeverity" (click)="onConfirm()" />
+            <p-button type="submit" [label]="confirmLabel" [severity]="confirmSeverity" />
           </div>
-        </div>
+        </form>
       }
     </app-modal>
   `,
   styles: [`
-    .confirm-body {
-      padding: 1.5rem 1.75rem 1.75rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      text-align: center;
-    }
-
+    .confirm-row { display: flex; align-items: flex-start; gap: 12px; }
     .confirm-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: var(--err-bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+      background: var(--err-bg); color: var(--err);
+      display: grid; place-items: center; font-size: 15px;
     }
-
-    .confirm-icon i {
-      font-size: 1.375rem;
-      color: var(--err);
-    }
-
-    .confirm-message {
-      font-size: 0.9375rem;
-      color: var(--ink-2);
-      margin: 0;
-      line-height: 1.5;
-    }
-
-    .confirm-footer {
-      display: flex;
-      gap: 0.5rem;
-      justify-content: center;
-      padding-top: 0.25rem;
-    }
+    .confirm-message { font-size: 14px; color: var(--ink-2); margin: 0; line-height: 1.55; padding-top: 7px; }
   `]
 })
 export class ConfirmModalComponent {
