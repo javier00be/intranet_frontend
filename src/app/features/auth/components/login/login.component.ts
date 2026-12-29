@@ -10,7 +10,7 @@ import { MessageModule } from 'primeng/message';
 import { DividerModule } from 'primeng/divider';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { AuthService } from '../../../../core/services/auth.service';
-import { environment } from '../../../../../environments/environment';
+import { ColegioService } from '../../../../core/services/colegio.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,8 +38,16 @@ export class LoginComponent {
   password = signal('');
   error    = signal('');
 
-  /** Las cuentas de prueba solo se muestran fuera de producción. */
-  readonly mostrarCuentasDemo = !environment.production;
+  /** Nombre, escudo y, en la demo, los usuarios de prueba. */
+  readonly colegio = inject(ColegioService).colegio;
+
+  /** Demo: entra directo con un usuario de prueba. */
+  usarDemo(email: string) {
+    this.email.set(email);
+    this.password.set(this.colegio().claveDemo ?? '');
+    this.error.set('');
+    this.onLogin();
+  }
 
   async onLogin(): Promise<void> {
     if (!this.email() || !this.password()) {

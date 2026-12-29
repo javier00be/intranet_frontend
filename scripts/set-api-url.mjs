@@ -1,6 +1,8 @@
 // Escribe la URL del backend en environment.prod.ts antes del build.
 // Uso: API_URL=https://mi-backend.up.railway.app node scripts/set-api-url.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
+// Primero, la identidad del colegio de esta copia (variable COLEGIO).
+import './preparar-colegio.mjs';
 
 const file = 'src/environments/environment.prod.ts';
 const apiUrl = (process.env.API_URL || '').trim().replace(/\/+$/, '');

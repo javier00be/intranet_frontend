@@ -1,5 +1,6 @@
 import { Component, inject, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ColegioService } from '../core/services/colegio.service';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
@@ -38,10 +39,12 @@ interface MenuItem {
         <div class="sidebar-header">
           @if (!sidebarCollapsed()) {
             <div class="logo">
-              <img class="escudo escudo-sidebar" src="img/logo-escudo.png" alt="Escudo del colegio Albert Einstein" width="32" height="40" />
+              @if (colegio().logo; as logo) {
+                <img class="escudo escudo-sidebar" [src]="logo" [alt]="'Escudo del ' + colegio().nombre" width="32" height="40" />
+              }
               <div class="logo-text">
-                Albert Einstein
-                <small>Intranet · 2026</small>
+                {{ colegio().nombreCorto }}
+                <small>Intranet · {{ anioActual }}</small>
               </div>
             </div>
           }
@@ -108,6 +111,12 @@ interface MenuItem {
 
       <!-- Main -->
       <main class="main-content">
+        @if (colegio().demo) {
+          <div class="demo-banner" role="note">
+            <strong>Demo</strong>
+            <span>{{ colegio().nombre }} es un colegio ficticio. Los datos son de ejemplo y se reinician cada noche.</span>
+          </div>
+        }
         <header class="topbar">
           <button class="icon-btn hamburger-btn" (click)="toggleMobileMenu()" title="Menú">
             <i class="pi pi-bars"></i>
@@ -147,6 +156,8 @@ export class LayoutComponent {
   themeService    = inject(ThemeService);
   private router  = inject(Router);
   private notifSvc = inject(NotificacionService);
+  readonly colegio = inject(ColegioService).colegio;
+  readonly anioActual = new Date().getFullYear();
 
   sidebarCollapsed = signal(false);
   mobileMenuOpen = signal(false);
@@ -194,6 +205,7 @@ export class LayoutComponent {
           label: 'Finanzas', icon: 'pi-wallet',
           items: [
             { label: 'Pagos',    icon: 'pi-wallet',    routerLink: '/director/pagos'    },
+            { label: 'Estado de cuenta', icon: 'pi-file-check', routerLink: '/director/estado-cuenta' },
             { label: 'Reportes', icon: 'pi-chart-bar', routerLink: '/director/reportes' }
           ]
         },
@@ -268,6 +280,7 @@ export class LayoutComponent {
       return labels[rol] ?? 'Inicio';
     }
     if (url.includes('matriculas')) return 'Matrículas';
+    if (url.includes('estado-cuenta')) return 'Estado de cuenta';
     if (url.includes('pagos')) return 'Gestión de Pagos';
     if (url.includes('/director/cursos')) return 'Administración de Cursos';
     if (url.includes('profesores')) return 'Gestión de Profesores';

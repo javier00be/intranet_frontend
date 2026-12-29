@@ -25,6 +25,16 @@ export class ReportesService {
     return this.http.get<ReportesDTO>(this.apiUrl);
   }
 
+  /** Notas de una sección en CSV (abre en Excel), ordenadas para pasarlas al SIAGIE. */
+  exportarNotasSiagie(f: { nivel: string; grado: number; seccion?: string | null; desde?: string | null; hasta?: string | null; periodo?: string | null }): Observable<Blob> {
+    const params: Record<string, string> = { nivel: f.nivel, grado: String(f.grado) };
+    if (f.seccion) params['seccion'] = f.seccion;
+    if (f.desde) params['desde'] = f.desde;
+    if (f.hasta) params['hasta'] = f.hasta;
+    if (f.periodo) params['periodo'] = f.periodo;
+    return this.http.get(`${this.apiUrl}/siagie`, { params, responseType: 'blob' });
+  }
+
   getReportesPdf(): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/pdf`, { responseType: 'blob' });
   }
