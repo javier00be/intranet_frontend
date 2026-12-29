@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
@@ -20,7 +21,7 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
   selector: 'app-tareas',
   standalone: true,
   imports: [
-    CommonModule, FormsModule,
+    TableSkeletonComponent, CommonModule, FormsModule,
     Select, InputTextModule, Textarea, DatePicker, ButtonModule,
     TableModule, SkeletonModule, ToastModule, ConfirmDialogModule, TooltipModule
   ],
@@ -90,11 +91,7 @@ import { TareaService, TareaDTO } from '../../../core/services/tarea.service';
         </form>
 
         @if (loading()) {
-          <div>
-            @for (i of [1,2,3]; track i) {
-              <p-skeleton height="52px" styleClass="mb-2" />
-            }
-          </div>
+          <div class="table-skeleton-card"><app-table-skeleton [filas]="4" [columnas]="[34,18,14,12]" [avatar]="false" /></div>
         } @else {
           <p-table
             [value]="tareas()"

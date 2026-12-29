@@ -8,6 +8,7 @@ import { DialogModule } from 'primeng/dialog';
   imports: [DialogModule],
   template: `
     <p-dialog
+      appendTo="body"
       [(visible)]="visible"
       (visibleChange)="visibleChange.emit($event)"
       [modal]="true"

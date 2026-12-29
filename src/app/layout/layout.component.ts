@@ -12,6 +12,7 @@ import { AuthService } from '../core/services/auth.service';
 import { ThemeService } from '../core/services/theme.service';
 import { NotificacionService } from '../core/services/notificacion.service';
 import { NotificacionPanelComponent } from './notificacion-panel/notificacion-panel.component';
+import { CommandPaletteComponent, PaginaBuscable } from './command-palette/command-palette.component';
 
 interface MenuItem {
   label: string;
@@ -24,7 +25,7 @@ interface MenuItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, ButtonModule, AvatarModule, MenuModule, RippleModule, TooltipModule, ToastModule, NotificacionPanelComponent],
+  imports: [CommonModule, RouterModule, ButtonModule, AvatarModule, MenuModule, RippleModule, TooltipModule, ToastModule, NotificacionPanelComponent, CommandPaletteComponent],
   template: `
     <p-toast />
     <div class="layout" [class.dark-mode]="themeService.darkMode()">
@@ -37,7 +38,7 @@ interface MenuItem {
         <div class="sidebar-header">
           @if (!sidebarCollapsed()) {
             <div class="logo">
-              <div class="logo-mark">AE</div>
+              <img class="escudo escudo-sidebar" src="img/logo-escudo.png" alt="Escudo del colegio Albert Einstein" width="32" height="40" />
               <div class="logo-text">
                 Albert Einstein
                 <small>Intranet · 2026</small>
@@ -116,11 +117,11 @@ interface MenuItem {
             <div class="page-title">{{ currentPageTitle() }}</div>
           </div>
 
-          <div class="topbar-search">
+          <button type="button" class="topbar-search" (click)="palette.abrirPaleta()" aria-label="Buscar en la intranet">
             <i class="pi pi-search"></i>
-            <input type="text" placeholder="Buscar en la intranet…" />
-            <span class="topbar-kbd">Ctrl K</span>
-          </div>
+            <span class="topbar-search-text">Buscar…</span>
+            <kbd class="topbar-kbd">{{ atajo }}</kbd>
+          </button>
 
           <div class="topbar-actions">
             <button class="icon-btn" (click)="themeService.toggle()" [title]="themeService.darkMode() ? 'Modo claro' : 'Modo oscuro'">
@@ -136,6 +137,8 @@ interface MenuItem {
       </main>
 
     </div>
+
+    <app-command-palette #palette [paginas]="paginasBuscables()" [buscarRegistros]="esDirector()" />
   `,
   styles: [``]
 })
@@ -148,6 +151,18 @@ export class LayoutComponent {
   sidebarCollapsed = signal(false);
   mobileMenuOpen = signal(false);
   private currentUrl = signal(this.router.url);
+
+  /** Atajo que se muestra en el buscador: ⌘K en Mac, Ctrl K en el resto. */
+  readonly atajo = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K';
+
+  /** Todas las páginas del menú, en una lista plana, para el buscador. */
+  paginasBuscables = computed<PaginaBuscable[]>(() =>
+    this.menuItems().flatMap(item => item.items
+      ? item.items.filter(i => i.routerLink).map(i => ({ label: i.label, icon: i.icon, routerLink: i.routerLink!, grupo: item.label }))
+      : item.routerLink ? [{ label: item.label, icon: item.icon, routerLink: item.routerLink }] : [])
+  );
+
+  esDirector = computed(() => this.authService.user()?.rol === 'director');
 
   constructor() {
     this.router.events.pipe(

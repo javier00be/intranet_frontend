@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -21,7 +22,7 @@ type Estado = 'PLANIFICACION' | 'ACTIVO' | 'CERRADO';
   selector: 'app-anios-lectivos',
   standalone: true,
   imports: [
-    CommonModule, FormsModule,
+    TableSkeletonComponent, CommonModule, FormsModule,
     TableModule, ButtonModule, TagModule, SkeletonModule,
     ToastModule, TooltipModule, InputTextModule, InputNumberModule,
     DatePicker, Textarea
@@ -100,11 +101,7 @@ type Estado = 'PLANIFICACION' | 'ACTIVO' | 'CERRADO';
       }
 
       @if (loading()) {
-        <div class="skeleton-list">
-          @for (i of [1,2,3]; track i) {
-            <p-skeleton height="56px" styleClass="mb-2" />
-          }
-        </div>
+        <div class="table-skeleton-card"><app-table-skeleton [filas]="4" [columnas]="[14,18,18,26,12]" [avatar]="false" /></div>
       } @else {
         <p-table
           [value]="anios()"

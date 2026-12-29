@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed , ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -41,7 +42,7 @@ interface EstudiantePagos {
   selector: 'app-pagos',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, TableModule, ButtonModule, TagModule,
+    TableSkeletonComponent, CommonModule, FormsModule, TableModule, ButtonModule, TagModule,
     SkeletonModule, ToastModule, TooltipModule, DialogModule,
     ConfirmModalComponent
   ],

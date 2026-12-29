@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TabsModule } from 'primeng/tabs';
 import { TableModule } from 'primeng/table';
@@ -13,7 +14,7 @@ import { forkJoin } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-profesor-horarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, TabsModule, TableModule, SkeletonModule, SelectModule],
+  imports: [TableSkeletonComponent, CommonModule, FormsModule, TabsModule, TableModule, SkeletonModule, SelectModule],
   template: `
     <div class="page">
       <div class="page-header">
@@ -22,24 +23,22 @@ import { forkJoin } from 'rxjs';
       </div>
 
       @if (loading()) {
-        <div>
-          @for (i of [1,2,3]; track i) {
-            <p-skeleton height="52px" styleClass="mb-2" />
-          }
-        </div>
+        <div class="table-skeleton-card"><app-table-skeleton [filas]="5" [columnas]="[16,30,20,14]" [avatar]="false" /></div>
       } @else if (horarios().length === 0) {
         <div class="empty-state">
           <i class="pi pi-calendar"></i>
           <p>No tenés horarios asignados todavía.</p>
         </div>
       } @else {
-        <p-tabs [value]="diaActivo()" (valueChange)="setDia($event)">
+        <p-tabs [value]="diaActivo()" (valueChange)="setDia($event)" [scrollable]="true">
+          <p-tablist>
           @for (dia of diasConHorario(); track dia) {
             <p-tab [value]="dia">
               {{ diaLabel(dia) }}
               <span class="badge">{{ contarPorDia(dia) }}</span>
             </p-tab>
           }
+          </p-tablist>
         </p-tabs>
 
         <p-table

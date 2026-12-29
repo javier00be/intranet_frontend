@@ -25,17 +25,7 @@
   </div>
 
   @if (loading()) {
-    <div class="skeleton-table">
-      @for (i of [1,2,3,4,5]; track i) {
-        <div class="skeleton-row">
-          <p-skeleton height="1rem" width="25%" />
-          <p-skeleton height="1rem" width="10%" />
-          <p-skeleton height="1rem" width="12%" />
-          <p-skeleton height="1rem" width="12%" />
-          <p-skeleton height="1rem" width="8%" />
-        </div>
-      }
-    </div>
+    <div class="table-skeleton-card"><app-table-skeleton [filas]="6" [columnas]="[28,14,10,10,14]" [avatar]="true" /></div>
   } @else if (estudiantesPagos().length === 0) {
     <div class="empty-state">
       <i class="pi pi-wallet"></i>
@@ -98,6 +88,7 @@
 
 <!-- Modal detalle de mensualidades por alumno -->
 <p-dialog
+  appendTo="body"
   [visible]="showDetalle()"
   (visibleChange)="showDetalle.set($event)"
   [modal]="true"

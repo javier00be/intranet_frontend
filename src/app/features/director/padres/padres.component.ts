@@ -1,13 +1,13 @@
-import { Component, OnInit, inject, signal , ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
-import { CardModule } from 'primeng/card';
 import { ButtonModule, ButtonSeverity } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { AvatarModule } from 'primeng/avatar';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ToastModule } from 'primeng/toast';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageService } from 'primeng/api';
@@ -21,8 +21,8 @@ import { ConfirmModalComponent } from '../../../shared/components/confirm-modal/
   selector: 'app-padres',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, TableModule, CardModule, ButtonModule,
-    TagModule, AvatarModule, ProgressSpinnerModule,
+    TableSkeletonComponent, CommonModule, FormsModule, TableModule, ButtonModule,
+    TagModule, AvatarModule,
     ToastModule, InputTextModule, PadreFormComponent, ModalComponent, ConfirmModalComponent
   ],
   providers: [MessageService],
@@ -42,10 +42,24 @@ export class PadresComponent implements OnInit {
   pendingAction = signal<'desactivar' | 'reactivar'>('desactivar');
   isLoading = signal(true);
   padres = signal<Padre[]>([]);
+
+  /** Texto del buscador de la tabla (también llega desde el buscador general con ?buscar=). */
+  busqueda = signal('');
+  padresFiltrados = computed(() => {
+    const q = this.normalizar(this.busqueda());
+    if (!q) return this.padres();
+    return this.padres().filter(x => this.normalizar((x.usuario?.nombre ?? '') + " " + (x.usuario?.apellido ?? '') + " " + (x.usuario?.email ?? '') + " " + (x.telefono ?? '')).includes(q));
+  });
+  private route = inject(ActivatedRoute);
+
+  private normalizar(t: string): string {
+    return (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
   selectedPadre = signal<Padre | null>(null);
   hijoIdInput = signal<number | null>(null);
 
   ngOnInit() {
+    this.route.queryParamMap.subscribe(q => { const b = q.get('buscar'); if (b !== null) this.busqueda.set(b); });
     this.loadPadres();
   }
 

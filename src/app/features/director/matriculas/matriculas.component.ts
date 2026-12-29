@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal , ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -21,7 +22,7 @@ import { MatriculaFormComponent } from '../../../shared/components/matricula-for
   selector: 'app-matriculas',
   standalone: true,
   imports: [
-    CommonModule, TableModule, ButtonModule, TagModule,
+    TableSkeletonComponent, CommonModule, TableModule, ButtonModule, TagModule,
     SkeletonModule, ToastModule, TooltipModule,
     FormsModule, SelectModule, InputNumberModule, InputTextModule,
     ModalComponent, ConfirmModalComponent, MatriculaFormComponent,

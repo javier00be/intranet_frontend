@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TableSkeletonComponent } from '../../../shared/components/table-skeleton/table-skeleton.component';
 import { FormsModule } from '@angular/forms';
 import { TabsModule } from 'primeng/tabs';
 import { TableModule } from 'primeng/table';
@@ -19,7 +20,7 @@ import { CursoService, Curso } from '../../../core/services/curso.service';
   selector: 'app-director-horarios',
   standalone: true,
   imports: [
-    CommonModule, FormsModule,
+    TableSkeletonComponent, CommonModule, FormsModule,
     TabsModule, TableModule, ButtonModule, SelectModule,
     InputTextModule, SkeletonModule, ToastModule, TooltipModule, DialogModule
   ],
@@ -37,11 +38,7 @@ import { CursoService, Curso } from '../../../core/services/curso.service';
       </div>
 
       @if (loading()) {
-        <div>
-          @for (i of [1,2,3,4]; track i) {
-            <p-skeleton height="52px" styleClass="mb-2" />
-          }
-        </div>
+        <div class="table-skeleton-card"><app-table-skeleton [filas]="5" [columnas]="[20,40,20]" [avatar]="false" /></div>
       } @else {
         <p-tabs [value]="diaActivo()" (valueChange)="setDia($event)" [scrollable]="true">
           <p-tablist>
@@ -86,6 +83,7 @@ import { CursoService, Curso } from '../../../core/services/curso.service';
     </div>
 
     <p-dialog
+      appendTo="body"
       [header]="editando() ? 'Editar horario' : 'Nuevo horario'"
       [visible]="showDialog()"
       (visibleChange)="showDialog.set($event)"

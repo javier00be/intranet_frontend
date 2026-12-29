@@ -118,6 +118,7 @@ const AUDIENCIA_META: Record<ComunicadoAudiencia, { label: string; color: string
 
     <!-- Dialog crear/editar -->
     <p-dialog
+      appendTo="body"
       [header]="editando() ? 'Editar comunicado' : 'Nuevo comunicado'"
       [visible]="showDialog()"
       (visibleChange)="showDialog.set($event)"

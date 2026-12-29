@@ -56,7 +56,7 @@ interface AsistenciaRow {
         <p-skeleton *ngFor="let _ of [1,2,3]" height="60px" styleClass="mb-2" />
       </div>
 
-      <p-tabs *ngIf="selectedCursoId() && !loading()">
+      <p-tabs value="0" *ngIf="selectedCursoId() && !loading()">
         <p-tablist>
           <p-tab value="0">Calificaciones</p-tab>
           <p-tab value="1">Asistencia</p-tab>

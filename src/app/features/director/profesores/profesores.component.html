@@ -9,56 +9,67 @@
     <p-button label="Nuevo Profesor" icon="pi pi-user-plus" (click)="showCreateDialog()" />
   </div>
 
-  <p-card>
-    <div *ngIf="isLoading()" class="loading-box">
-      <p-progressspinner styleClass="w-16 h-16" />
+  <section class="data-card">
+    <div class="data-card-header">
+      <div class="data-card-title">
+        <h2>Profesores</h2>
+        <span class="data-card-count">{{ profesoresFiltrados().length }}</span>
+      </div>
+      <label class="data-search">
+        <i class="pi pi-search"></i>
+        <input type="search" placeholder="Buscar por nombre, correo o teléfono" aria-label="Buscar por nombre, correo o teléfono"
+          [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+      </label>
     </div>
-
-    <p-table *ngIf="!isLoading()" [value]="profesores()" [paginator]="true" [rows]="10" styleClass="p-datatable-striped">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>Profesor</th>
-          <th>Contacto</th>
-          <th>Cursos asignados</th>
-          <th>Acciones</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-profe>
-        <tr [class.row-inactivo]="profe.activo === false">
-          <td>
-            <div class="profe-cell">
-              <p-avatar [label]="getIniciales(profe)" shape="circle" size="large"
-                [style]="{'background-color': 'var(--accent)', 'color': '#ffffff'}" />
-              <div class="profe-info">
-                <span class="profe-name">{{ profe.usuario?.nombre }} {{ profe.usuario?.apellido }}</span>
-                <span class="profe-email">{{ profe.usuario?.email }}</span>
-              </div>
-            </div>
-          </td>
-          <td><span class="contact"><i class="pi pi-phone"></i> {{ profe.telefono }}</span></td>
-          <td>
-            <span class="cursos-count" [class.none]="cursosDeProfesor(profe.id!).length === 0">
-              {{ cursosDeProfesor(profe.id!).length }} curso{{ cursosDeProfesor(profe.id!).length !== 1 ? 's' : '' }}
-            </span>
-          </td>
-          <td>
-            <div class="table-actions">
-              <p-button icon="pi pi-book" severity="info" rounded text (click)="showCursosDialog(profe)" pTooltip="Asignar cursos" tooltipPosition="top" />
-              <p-button icon="pi pi-pencil" severity="secondary" rounded text (click)="showEditDialog(profe)" pTooltip="Editar" tooltipPosition="top" />
-              @if (profe.activo !== false) {
-                <p-button icon="pi pi-ban" severity="danger" rounded text (click)="onToggleActivoProfe(profe)" pTooltip="Desactivar" tooltipPosition="top" />
-              } @else {
-                <p-button icon="pi pi-check-circle" severity="success" rounded text (click)="onToggleActivoProfe(profe)" pTooltip="Reactivar" tooltipPosition="top" />
-              }
-            </div>
-          </td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr><td colspan="4" class="text-center p-8">No hay profesores registrados.</td></tr>
-      </ng-template>
-    </p-table>
-  </p-card>
+    @if (isLoading()) {
+      <app-table-skeleton [columnas]="[34,20,18,14]" />
+    } @else {
+      <p-table [value]="profesoresFiltrados()" [paginator]="true" [rows]="10" [rowHover]="true">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Profesor</th>
+                <th>Contacto</th>
+                <th>Cursos asignados</th>
+                <th>Acciones</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-profe>
+              <tr [class.row-inactivo]="profe.activo === false">
+                <td>
+                  <div class="profe-cell">
+                    <p-avatar [label]="getIniciales(profe)" shape="circle" size="large"
+                      [style]="{'background-color': 'var(--accent)', 'color': '#ffffff'}" />
+                    <div class="profe-info">
+                      <span class="profe-name">{{ profe.usuario?.nombre }} {{ profe.usuario?.apellido }}</span>
+                      <span class="profe-email">{{ profe.usuario?.email }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="contact"><i class="pi pi-phone"></i> {{ profe.telefono }}</span></td>
+                <td>
+                  <span class="cursos-count" [class.none]="cursosDeProfesor(profe.id!).length === 0">
+                    {{ cursosDeProfesor(profe.id!).length }} curso{{ cursosDeProfesor(profe.id!).length !== 1 ? 's' : '' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <p-button icon="pi pi-book" severity="info" rounded text (click)="showCursosDialog(profe)" pTooltip="Asignar cursos" tooltipPosition="top" />
+                    <p-button icon="pi pi-pencil" severity="secondary" rounded text (click)="showEditDialog(profe)" pTooltip="Editar" tooltipPosition="top" />
+                    @if (profe.activo !== false) {
+                      <p-button icon="pi pi-ban" severity="danger" rounded text (click)="onToggleActivoProfe(profe)" pTooltip="Desactivar" tooltipPosition="top" />
+                    } @else {
+                      <p-button icon="pi pi-check-circle" severity="success" rounded text (click)="onToggleActivoProfe(profe)" pTooltip="Reactivar" tooltipPosition="top" />
+                    }
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr><td colspan="4" class="text-center p-8">No hay profesores registrados.</td></tr>
+            </ng-template>
+          </p-table>
+    }
+  </section>
 
   <!-- Modal crear -->
   <app-modal [visible]="displayCreate()" (visibleChange)="displayCreate.set($event)" title="Registrar Profesor" subtitle="Creá la cuenta y el perfil del docente">
@@ -98,7 +109,7 @@
     width="540px">
     @if (displayCursos()) {
       @if (loadingCursos()) {
-        <div class="loading-box"><p-progressspinner styleClass="w-10 h-10" /></div>
+        <app-table-skeleton [filas]="4" [columnas]="[50, 25]" [avatar]="false" />
       } @else {
         <form (ngSubmit)="guardarAsignacion()" novalidate>
         <div class="cursos-list">
