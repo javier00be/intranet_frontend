@@ -92,7 +92,7 @@ interface MenuItem {
 
         <div class="sidebar-footer">
           @if (authService.user(); as user) {
-            <div class="user-info" [class.collapsed]="sidebarCollapsed()" (click)="logout()" title="Cerrar sesión">
+            <div class="user-info" [class.collapsed]="sidebarCollapsed()">
               <p-avatar
                 [label]="userInitials()"
                 shape="circle"
@@ -102,10 +102,22 @@ interface MenuItem {
                   <span class="user-name">{{ user.nombre }} {{ user.apellido }}</span>
                   <span class="user-role">{{ user.rol | titlecase }}</span>
                 </div>
-                <i class="pi pi-chevron-right" style="color: var(--ink-4); font-size: 12px;"></i>
               }
             </div>
           }
+          <button
+            type="button"
+            class="logout-btn"
+            [class.collapsed]="sidebarCollapsed()"
+            (click)="logout()"
+            [pTooltip]="sidebarCollapsed() ? 'Cerrar sesión' : ''"
+            tooltipPosition="right"
+            aria-label="Cerrar sesión">
+            <i class="pi pi-sign-out"></i>
+            @if (!sidebarCollapsed()) {
+              <span>Cerrar sesión</span>
+            }
+          </button>
         </div>
       </aside>
 
@@ -137,6 +149,22 @@ interface MenuItem {
               <i class="pi" [class.pi-sun]="themeService.darkMode()" [class.pi-moon]="!themeService.darkMode()"></i>
             </button>
             <app-notificacion-panel />
+            @if (authService.user(); as user) {
+              <div class="topbar-user" [title]="user.nombre + ' ' + user.apellido">
+                <p-avatar
+                  [label]="userInitials()"
+                  shape="circle"
+                  [style]="{ background: 'var(--accent)', color: 'white', fontWeight: '500', width: '32px', height: '32px', fontSize: '13px' }" />
+                <div class="topbar-user-text">
+                  <span class="topbar-user-name">{{ user.nombre }}</span>
+                  <span class="topbar-user-role">{{ user.rol | titlecase }}</span>
+                </div>
+              </div>
+            }
+            <button type="button" class="topbar-logout" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión">
+              <i class="pi pi-sign-out"></i>
+              <span class="topbar-logout-text">Cerrar sesión</span>
+            </button>
           </div>
         </header>
 

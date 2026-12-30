@@ -1705,3 +1705,69 @@ html.dark-mode .btn-primary { background: var(--g-400) !important; color: var(--
 .dark-mode .demo-users, html.dark-mode .demo-users { background: #2a1f06; border-color: #92400e; }
 
 .login-left.con-foto { background-image: var(--foto-login); }
+
+
+/* ---------- Cerrar sesión (menú lateral y barra superior) ---------- */
+.user-info { cursor: default !important; }
+.user-info:hover { background: transparent !important; }
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255,255,255,.85);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.logout-btn i { font-size: 15px; }
+.logout-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+.logout-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.logout-btn.collapsed { justify-content: center; padding: 8px 0; }
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 8px;
+  margin-left: 4px;
+  border-left: 1px solid var(--line);
+}
+.topbar-user-text { display: flex; flex-direction: column; line-height: 1.2; }
+.topbar-user-name { font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.topbar-user-role { font-size: 11px; color: var(--ink-3); }
+
+.topbar-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-2);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.topbar-logout i { font-size: 15px; }
+.topbar-logout:hover { background: var(--bg-3); color: var(--ink); }
+.topbar-logout:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+@media (max-width: 900px) {
+  .topbar-user-text, .topbar-logout-text { display: none; }
+  .topbar-logout { width: 36px; padding: 0; justify-content: center; }
+}
+@media (max-width: 480px) {
+  .topbar-user { display: none; }
+}
