@@ -73,4 +73,38 @@ describe('Layout — Cerrar sesión para todos los perfiles', () => {
     (el.querySelector('.user-info') as HTMLElement).click();
     expect(auth.logout).not.toHaveBeenCalled();
   });
+
+  describe('menú colapsado', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    function conPantalla(movil: boolean) {
+      vi.stubGlobal('matchMedia', (q: string) => ({
+        matches: movil, media: q, addEventListener: () => {}, removeEventListener: () => {}
+      }));
+    }
+
+    it('en el celular el menú siempre muestra textos y Cerrar sesión, aunque se haya colapsado', () => {
+      conPantalla(true);
+      const { fixture, el } = crear('profesor');
+      fixture.componentInstance.sidebarCollapsed.set(true);
+      fixture.detectChanges();
+      expect(el.querySelector('.sidebar')!.classList.contains('collapsed')).toBe(false);
+      expect(el.querySelector('.logout-btn')!.textContent).toContain('Cerrar sesión');
+      expect(el.querySelector('.user-name')).not.toBeNull();
+      expect(el.querySelectorAll('.sidebar-menu .menu-item span').length).toBeGreaterThan(0);
+    });
+
+    it('en computadora el menú colapsado deja el ícono de Cerrar sesión', () => {
+      conPantalla(false);
+      const { fixture, el, auth } = crear('padre');
+      fixture.componentInstance.sidebarCollapsed.set(true);
+      fixture.detectChanges();
+      expect(el.querySelector('.sidebar')!.classList.contains('collapsed')).toBe(true);
+      const btn = el.querySelector('.logout-btn') as HTMLButtonElement;
+      expect(btn.querySelector('.pi-sign-out')).not.toBeNull();
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      btn.click();
+      expect(auth.logout).toHaveBeenCalled();
+    });
+  });
 });

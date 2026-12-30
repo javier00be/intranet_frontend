@@ -1771,3 +1771,8 @@ html.dark-mode .btn-primary { background: var(--g-400) !important; color: var(--
 @media (max-width: 480px) {
   .topbar-user { display: none; }
 }
+
+/* En el celular el menú no se colapsa: se oculta la flecha */
+@media (max-width: 768px) {
+  .sidebar .toggle-btn { display: none !important; }
+}
