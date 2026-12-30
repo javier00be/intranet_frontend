@@ -35,9 +35,9 @@ interface MenuItem {
       <div class="sidebar-overlay" [class.active]="mobileMenuOpen()" (click)="closeMobileMenu()"></div>
 
       <!-- Sidebar -->
-      <aside class="sidebar" [class.collapsed]="sidebarCollapsed()" [class.mobile-open]="mobileMenuOpen()">
+      <aside class="sidebar" [class.collapsed]="colapsado()" [class.mobile-open]="mobileMenuOpen()">
         <div class="sidebar-header">
-          @if (!sidebarCollapsed()) {
+          @if (!colapsado()) {
             <div class="logo">
               @if (colegio().logo; as logo) {
                 <img class="escudo escudo-sidebar" [src]="logo" [alt]="'Escudo del ' + colegio().nombre" width="32" height="40" />
@@ -48,8 +48,8 @@ interface MenuItem {
               </div>
             </div>
           }
-          <button class="toggle-btn" (click)="toggleSidebar()" [title]="sidebarCollapsed() ? 'Expandir' : 'Colapsar'">
-            <i class="pi" [class.pi-angle-left]="!sidebarCollapsed()" [class.pi-angle-right]="sidebarCollapsed()"></i>
+          <button class="toggle-btn" (click)="toggleSidebar()" [title]="colapsado() ? 'Expandir' : 'Colapsar'">
+            <i class="pi" [class.pi-angle-left]="!colapsado()" [class.pi-angle-right]="colapsado()"></i>
           </button>
         </div>
 
@@ -60,16 +60,16 @@ interface MenuItem {
                 [routerLink]="item.routerLink"
                 routerLinkActive="active"
                 class="menu-item"
-                [pTooltip]="sidebarCollapsed() ? item.label : ''"
+                [pTooltip]="colapsado() ? item.label : ''"
                 tooltipPosition="right">
                 <i class="pi" [class]="item.icon"></i>
-                @if (!sidebarCollapsed()) {
+                @if (!colapsado()) {
                   <span>{{ item.label }}</span>
                 }
               </a>
             } @else {
               <div class="menu-group">
-                @if (!sidebarCollapsed()) {
+                @if (!colapsado()) {
                   <div class="menu-section-title">{{ item.label }}</div>
                 }
                 @for (sub of item.items; track sub.label) {
@@ -77,10 +77,10 @@ interface MenuItem {
                     [routerLink]="sub.routerLink"
                     routerLinkActive="active"
                     class="menu-item"
-                    [pTooltip]="sidebarCollapsed() ? sub.label : ''"
+                    [pTooltip]="colapsado() ? sub.label : ''"
                     tooltipPosition="right">
                     <i class="pi" [class]="sub.icon"></i>
-                    @if (!sidebarCollapsed()) {
+                    @if (!colapsado()) {
                       <span>{{ sub.label }}</span>
                     }
                   </a>
@@ -92,20 +92,32 @@ interface MenuItem {
 
         <div class="sidebar-footer">
           @if (authService.user(); as user) {
-            <div class="user-info" [class.collapsed]="sidebarCollapsed()" (click)="logout()" title="Cerrar sesión">
+            <div class="user-info" [class.collapsed]="colapsado()">
               <p-avatar
                 [label]="userInitials()"
                 shape="circle"
                 [style]="{ background: 'var(--accent)', color: 'white', fontWeight: '500' }" />
-              @if (!sidebarCollapsed()) {
+              @if (!colapsado()) {
                 <div class="user-details">
                   <span class="user-name">{{ user.nombre }} {{ user.apellido }}</span>
                   <span class="user-role">{{ user.rol | titlecase }}</span>
                 </div>
-                <i class="pi pi-chevron-right" style="color: var(--ink-4); font-size: 12px;"></i>
               }
             </div>
           }
+          <button
+            type="button"
+            class="logout-btn"
+            [class.collapsed]="colapsado()"
+            (click)="logout()"
+            [pTooltip]="colapsado() ? 'Cerrar sesión' : ''"
+            tooltipPosition="right"
+            aria-label="Cerrar sesión">
+            <i class="pi pi-sign-out"></i>
+            @if (!colapsado()) {
+              <span>Cerrar sesión</span>
+            }
+          </button>
         </div>
       </aside>
 
@@ -137,6 +149,22 @@ interface MenuItem {
               <i class="pi" [class.pi-sun]="themeService.darkMode()" [class.pi-moon]="!themeService.darkMode()"></i>
             </button>
             <app-notificacion-panel />
+            @if (authService.user(); as user) {
+              <div class="topbar-user" [title]="user.nombre + ' ' + user.apellido">
+                <p-avatar
+                  [label]="userInitials()"
+                  shape="circle"
+                  [style]="{ background: 'var(--accent)', color: 'white', fontWeight: '500', width: '32px', height: '32px', fontSize: '13px' }" />
+                <div class="topbar-user-text">
+                  <span class="topbar-user-name">{{ user.nombre }}</span>
+                  <span class="topbar-user-role">{{ user.rol | titlecase }}</span>
+                </div>
+              </div>
+            }
+            <button type="button" class="topbar-logout" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión">
+              <i class="pi pi-sign-out"></i>
+              <span class="topbar-logout-text">Cerrar sesión</span>
+            </button>
           </div>
         </header>
 
@@ -160,6 +188,10 @@ export class LayoutComponent {
   readonly anioActual = new Date().getFullYear();
 
   sidebarCollapsed = signal(false);
+  /** Pantallas de celular: el menú es un panel que se abre y siempre va completo. */
+  private esMovil = signal(typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 768px)').matches);
+  /** Colapsado solo en computadora; en el celular el menú siempre muestra textos y Cerrar sesión. */
+  colapsado = computed(() => this.sidebarCollapsed() && !this.esMovil());
   mobileMenuOpen = signal(false);
   private currentUrl = signal(this.router.url);
 
@@ -176,6 +208,10 @@ export class LayoutComponent {
   esDirector = computed(() => this.authService.user()?.rol === 'director');
 
   constructor() {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      const mq = window.matchMedia('(max-width: 768px)');
+      mq.addEventListener?.('change', e => this.esMovil.set(e.matches));
+    }
     this.router.events.pipe(
       filter(e => e instanceof NavigationEnd)
     ).subscribe(e => {
