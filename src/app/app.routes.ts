@@ -41,6 +41,12 @@ export const routes: Routes = [
         data: { roles: ['director'] }
       },
       {
+        path: 'director/comprobantes',
+        loadComponent: () => import('./features/director/comprobantes/comprobantes.component').then(m => m.ComprobantesComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['director'] }
+      },
+      {
         path: 'director/estado-cuenta',
         loadComponent: () => import('./features/director/estado-cuenta/estado-cuenta.component').then(m => m.EstadoCuentaComponent),
         canActivate: [roleGuard],

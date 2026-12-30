@@ -1,5 +1,7 @@
 import { EstadoCuentaDetalleComponent } from '../../../shared/components/estado-cuenta-detalle/estado-cuenta-detalle.component';
 import { EstadoCuenta, EstadoCuentaService } from '../../../core/services/estado-cuenta.service';
+import { Comprobante, ComprobanteService } from '../../../core/services/comprobante.service';
+import { ComprobanteVistaComponent } from '../../../shared/components/comprobante-vista/comprobante-vista.component';
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +24,7 @@ import { MensualidadService, MensualidadDTO } from '../../../core/services/mensu
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-padre-pagos',
   standalone: true,
-  imports: [CommonModule, FormsModule, TableModule, ButtonModule, TagModule, AvatarModule, SkeletonModule, ToastModule, DialogModule, InputTextModule, EstadoCuentaDetalleComponent],
+  imports: [CommonModule, FormsModule, TableModule, ButtonModule, TagModule, AvatarModule, SkeletonModule, ToastModule, DialogModule, InputTextModule, EstadoCuentaDetalleComponent, ComprobanteVistaComponent],
   providers: [MessageService],
   templateUrl: './padre-pagos.component.html',
   styleUrl: './padre-pagos.component.scss'
@@ -34,6 +36,11 @@ export class PadrePagosComponent implements OnInit {
   private route              = inject(ActivatedRoute);
   private messageService     = inject(MessageService);
   private estadoCuentaService = inject(EstadoCuentaService);
+  private comprobanteService = inject(ComprobanteService);
+
+  /** Boletas y facturas del hijo elegido. */
+  comprobantes = signal<Comprobante[]>([]);
+  verComprobante = signal<Comprobante | null>(null);
 
   /** Estado de cuenta del hijo elegido (matrícula + pensiones, vencido y por vencer). */
   estadoCuenta = signal<EstadoCuenta | null>(null);
@@ -77,6 +84,11 @@ export class PadrePagosComponent implements OnInit {
     this.estadoCuentaService.deEstudiante(h.id).subscribe({
       next: ec => this.estadoCuenta.set(ec),
       error: () => this.estadoCuenta.set(null)
+    });
+    this.comprobantes.set([]);
+    this.comprobanteService.deEstudiante(h.id).subscribe({
+      next: cs => this.comprobantes.set(cs.filter(c => c.estado !== 'RECHAZADO')),
+      error: () => this.comprobantes.set([])
     });
   }
 

@@ -17,6 +17,8 @@ La demo pública usa la carpeta `colegios/demo` (Colegio Horizonte, ficticio).
    - `historia`, `valores`, `autoridades`, `niveles`, `admision`, `contacto`, `redes`,
      `libroReclamaciones`. Si un dato de contacto queda vacío (`""`), la portada no lo muestra.
    - Borra `usuariosDemo` y `claveDemo`: un colegio real no muestra usuarios en el login.
+   - `facturacion`: `razonSocial`, `ruc` y `direccionFiscal` del colegio, tal como figuran en SUNAT.
+     Salen en las boletas y facturas impresas.
 3. Reemplaza el escudo: `logo.svg` o `logo.png` (fondo transparente, unos 240 × 300 px).
 4. Opcional: una foto para la portada y el login, `portada.webp` o `portada.jpg` (unos 1400 px de ancho).
    Antes de publicar fotos con alumnos, confirma que el colegio tiene el permiso de las familias.
@@ -37,6 +39,32 @@ Luego vuelve a la demo con `node scripts/preparar-colegio.mjs`.
    - `MAIL_USERNAME`, `MAIL_PASSWORD`, `RENIEC_TOKEN`.
    - **No** pongas `APP_DEMO` ni `SEED_DEMO_DATA` en un colegio real: borran los datos.
 4. **Settings → Networking → Generate Domain** y copia la dirección `https://...up.railway.app`.
+
+### Boletas y facturas electrónicas (opcional)
+
+Sin estas variables, la intranet genera los comprobantes en **modo de prueba**: no se envían a SUNAT.
+Para emitirlos de verdad, el colegio necesita:
+
+- Ser **emisor electrónico** ante SUNAT, con su RUC activo y su Clave SOL.
+- Una cuenta en **APISUNAT** (Lucode, https://lucode.pe/sunat/api-facturacion-electronica). El
+  certificado digital va incluido. El plan se paga por cantidad de comprobantes al mes; la cuenta, el
+  pago y la autorización en SUNAT las hace el colegio (o tú, con sus datos), nunca la intranet.
+- Las series de boleta y factura que usará (por ejemplo `B001` y `F001`). Si ya emite con otro
+  sistema, usa series nuevas para no repetir números.
+- La confirmación de su contador sobre el IGV de las pensiones: los servicios educativos suelen estar
+  exonerados, pero depende de cada colegio.
+
+Variables del backend en Railway:
+
+- `FACTURACION_PROVEEDOR=apisunat`
+- `APISUNAT_TOKEN`: el token de su RUC, que APISUNAT muestra en el módulo de organizaciones. Es
+  secreto: va solo en Railway, nunca en el repositorio.
+- `APISUNAT_ENTORNO`: `sandbox` para probar (no llega a SUNAT) y `produccion` cuando todo esté bien.
+  Empieza siempre con `sandbox` y emite unas boletas de prueba.
+- `FACTURACION_SERIE_BOLETA` y `FACTURACION_SERIE_FACTURA` (por defecto `B001` y `F001`).
+- `FACTURACION_AFECTACION_IGV`: `EXONERADO` (por defecto), `INAFECTO` o `GRAVADO`.
+
+Con `APP_DEMO=true` la facturación siempre queda simulada, aunque estén estas variables.
 
 ## 3. Frontend en Cloudflare Pages
 

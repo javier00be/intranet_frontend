@@ -1,0 +1,239 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Boletas y facturas</h1>
+      <p class="page-subtitle">Comprobantes electrónicos de matrículas y pensiones cobradas</p>
+    </div>
+  </div>
+
+  @if (info()?.simulado) {
+    <div class="cp-aviso" role="note">
+      <i class="pi pi-info-circle"></i>
+      <span><strong>Modo de prueba.</strong> Los comprobantes se generan aquí, pero no se envían a SUNAT ni tienen valor tributario.</span>
+    </div>
+  }
+
+  @if (!cargando()) {
+    <div class="cp-resumen">
+      <div class="cp-card"><span>Emitido este mes</span><strong>{{ resumen().mesTotal | currency:'PEN':'S/ ':'1.2-2' }}</strong><small>{{ resumen().mesCantidad }} comprobante(s)</small></div>
+      <div class="cp-card" [class.alerta]="resumen().porEmitir > 0"><span>Pagos por emitir</span><strong>{{ resumen().porEmitir }}</strong><small>{{ resumen().porEmitirMonto | currency:'PEN':'S/ ':'1.2-2' }} cobrados sin comprobante</small></div>
+      <div class="cp-card"><span>Esperando a SUNAT</span><strong>{{ resumen().esperando }}</strong><small>Se puede consultar de nuevo</small></div>
+    </div>
+  }
+
+  <p-selectbutton [options]="vistas" optionLabel="label" optionValue="value" [allowEmpty]="false"
+    [ngModel]="vista()" (ngModelChange)="vista.set($event)" aria-label="Elegir lista" />
+
+  @if (vista() === 'emitidos') {
+    <section class="data-card">
+      <div class="filter-bar" role="search">
+        <label class="data-search filter-search">
+          <i class="pi pi-search"></i>
+          <input type="search" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)"
+            placeholder="Buscar por número, cliente, documento o alumno" aria-label="Buscar comprobante" />
+        </label>
+        <p-select class="filter-select" [options]="tipos" optionLabel="label" optionValue="value"
+          [ngModel]="filtroTipo()" (ngModelChange)="filtroTipo.set($event)" placeholder="Tipo" [showClear]="true" appendTo="body" ariaLabel="Filtrar por tipo" />
+        <p-select class="filter-select filter-select-wide" [options]="estados" optionLabel="label" optionValue="value"
+          [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)" placeholder="Estado" [showClear]="true" appendTo="body" ariaLabel="Filtrar por estado" />
+      </div>
+      <div class="filter-summary">
+        <span>
+          @if (hayFiltros()) {
+            Mostrando <strong>{{ filtrados().length }}</strong> de {{ emitidos().length }} comprobantes
+          } @else {
+            <strong>{{ emitidos().length }}</strong> comprobantes
+          }
+        </span>
+        @if (hayFiltros()) {
+          <button type="button" class="filter-clear" (click)="limpiarFiltros()"><i class="pi pi-filter-slash"></i> Limpiar filtros</button>
+        }
+      </div>
+
+      @if (cargando()) {
+        <app-table-skeleton [filas]="6" [columnas]="[16, 12, 26, 26, 10, 10]" [avatar]="false" />
+      } @else {
+        <p-table [value]="filtrados()" [paginator]="true" [rows]="15" [rowHover]="true" [tableStyle]="{ 'min-width': '52rem' }">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Número</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Concepto</th>
+              <th class="num">Total</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-c>
+            <tr>
+              <td>
+                <button type="button" class="cp-numero" (click)="verComprobante.set(c)">{{ c.numeroCompleto }}</button>
+                <small class="cp-sub">{{ c.tipo === 'FACTURA' ? 'Factura' : 'Boleta' }}</small>
+              </td>
+              <td>{{ fecha(c.fechaEmision) }}</td>
+              <td>
+                <span class="cp-cliente">{{ c.clienteNombre }}</span>
+                @if (c.clienteNumeroDocumento) { <small class="cp-sub">{{ c.clienteNumeroDocumento }}</small> }
+              </td>
+              <td>{{ c.descripcion }}</td>
+              <td class="num">{{ c.total | currency:'PEN':'S/ ':'1.2-2' }}</td>
+              <td><p-tag [value]="etiqueta(c)" [severity]="severidad(c)" /></td>
+              <td><app-row-actions [acciones]="accionesEmitido(c)" [nombre]="c.numeroCompleto" /></td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="7" class="text-center p-8">
+              @if (hayFiltros()) { No hay comprobantes con estos filtros. } @else { Aún no hay comprobantes emitidos. }
+            </td></tr>
+          </ng-template>
+        </p-table>
+      }
+    </section>
+  } @else {
+    <section class="data-card">
+      <div class="filter-summary">
+        <span><strong>{{ porFacturar().length }}</strong> pagos cobrados sin boleta ni factura</span>
+      </div>
+      @if (cargando()) {
+        <app-table-skeleton [filas]="5" [columnas]="[24, 34, 14, 14]" [avatar]="false" />
+      } @else {
+        <p-table [value]="porFacturar()" [paginator]="true" [rows]="15" [rowHover]="true" [tableStyle]="{ 'min-width': '40rem' }">
+          <ng-template pTemplate="header">
+            <tr><th>Alumno</th><th>Concepto</th><th>Pagado el</th><th class="num">Monto</th><th></th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-p>
+            <tr>
+              <td class="cp-cliente">{{ p.estudianteNombre }}</td>
+              <td>{{ p.concepto }}</td>
+              <td>{{ fecha(p.fechaPago) }}</td>
+              <td class="num">{{ p.monto | currency:'PEN':'S/ ':'1.2-2' }}</td>
+              <td class="acc"><p-button label="Emitir" icon="pi pi-receipt" size="small" [outlined]="true" (click)="abrirEmision(p)" /></td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="5" class="text-center p-8">Todos los pagos cobrados ya tienen comprobante.</td></tr>
+          </ng-template>
+        </p-table>
+      }
+    </section>
+  }
+</div>
+
+<!-- Emitir boleta o factura -->
+@if (pagoAEmitir(); as p) {
+  <p-dialog header="Emitir comprobante" [visible]="true" (visibleChange)="!$event && pagoAEmitir.set(null)"
+    [modal]="true" appendTo="body" [style]="{ width: '560px' }" [breakpoints]="{ '640px': '100vw' }" [draggable]="false">
+    <form class="app-form" (ngSubmit)="emitir()" novalidate>
+      <div class="form-section">
+        <div class="cp-pago">
+          <div><strong>{{ p.concepto }}</strong><small>Pagado el {{ fecha(p.fechaPago) }}</small></div>
+          <span>{{ p.monto | currency:'PEN':'S/ ':'1.2-2' }}</span>
+        </div>
+
+        <div class="field">
+          <label>Tipo de comprobante</label>
+          <p-selectbutton [options]="opcionesTipo" optionLabel="label" optionValue="value" [allowEmpty]="false"
+            [ngModel]="form().tipo" (ngModelChange)="cambiarTipo($event)" name="tipo" aria-label="Tipo de comprobante" />
+          <span class="hint">La factura es para quien pide comprobante con RUC, por ejemplo una empresa.</span>
+        </div>
+
+        @if (form().tipo === 'BOLETA') {
+          <div class="field-row">
+            <div class="field">
+              <label>Documento del cliente</label>
+              <p-select [options]="documentosBoleta" optionLabel="label" optionValue="value" appendTo="body"
+                [ngModel]="form().clienteTipoDocumento" (ngModelChange)="campo('clienteTipoDocumento', $event)" name="tipoDoc" />
+            </div>
+            @if (!sinDocumento()) {
+              <div class="field">
+                <label for="cp-num">{{ etiquetaNumero() }} <span class="req">*</span></label>
+                <input id="cp-num" pInputText name="numero" inputmode="numeric" autocomplete="off"
+                  [ngModel]="form().clienteNumeroDocumento" (ngModelChange)="campo('clienteNumeroDocumento', $event)" />
+              </div>
+            }
+          </div>
+          @if (sinDocumento()) {
+            <span class="hint">Sin documento solo se puede emitir si el total es menor a S/ 700.</span>
+          }
+          <div class="field">
+            <label for="cp-nombre">Nombre del cliente @if (!sinDocumento()) { <span class="req">*</span> }</label>
+            <input id="cp-nombre" pInputText name="nombre" autocomplete="off" [placeholder]="sinDocumento() ? 'CLIENTE VARIOS' : ''"
+              [ngModel]="form().clienteNombre" (ngModelChange)="campo('clienteNombre', $event)" />
+          </div>
+          <div class="field">
+            <label for="cp-dir">Dirección</label>
+            <input id="cp-dir" pInputText name="direccion" autocomplete="off"
+              [ngModel]="form().clienteDireccion" (ngModelChange)="campo('clienteDireccion', $event)" />
+          </div>
+        } @else {
+          <div class="field">
+            <label for="cp-ruc">RUC <span class="req">*</span></label>
+            <input id="cp-ruc" pInputText name="ruc" inputmode="numeric" maxlength="11" autocomplete="off"
+              [ngModel]="form().clienteNumeroDocumento" (ngModelChange)="campo('clienteNumeroDocumento', $event)" />
+          </div>
+          <div class="field">
+            <label for="cp-razon">Razón social <span class="req">*</span></label>
+            <input id="cp-razon" pInputText name="razon" autocomplete="off"
+              [ngModel]="form().clienteNombre" (ngModelChange)="campo('clienteNombre', $event)" />
+          </div>
+          <div class="field">
+            <label for="cp-fiscal">Dirección fiscal <span class="req">*</span></label>
+            <input id="cp-fiscal" pInputText name="fiscal" autocomplete="off"
+              [ngModel]="form().clienteDireccion" (ngModelChange)="campo('clienteDireccion', $event)" />
+          </div>
+        }
+        <div class="field">
+          <label for="cp-email">Correo para enviarlo <span class="hint">opcional</span></label>
+          <input id="cp-email" pInputText type="email" name="email" autocomplete="off"
+            [ngModel]="form().clienteEmail" (ngModelChange)="campo('clienteEmail', $event)" />
+        </div>
+
+        @if (errorEmision()) {
+          <p class="cp-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ errorEmision() }}</p>
+        }
+        @if (info()?.simulado) {
+          <p class="cp-nota">Modo de prueba: se genera el comprobante pero no se envía a SUNAT.</p>
+        }
+      </div>
+      <div class="form-footer">
+        <p-button label="Cancelar" severity="secondary" [text]="true" (click)="pagoAEmitir.set(null)" />
+        <p-button type="submit" [label]="form().tipo === 'FACTURA' ? 'Emitir factura' : 'Emitir boleta'" icon="pi pi-receipt" [loading]="emitiendo()" />
+      </div>
+    </form>
+  </p-dialog>
+}
+
+<!-- Ver comprobante -->
+@if (verComprobante(); as c) {
+  <p-dialog [header]="(c.tipo === 'FACTURA' ? 'Factura ' : 'Boleta ') + c.numeroCompleto" [visible]="true"
+    (visibleChange)="!$event && verComprobante.set(null)" [modal]="true" appendTo="body"
+    [style]="{ width: '680px' }" [breakpoints]="{ '720px': '100vw' }" [draggable]="false">
+    <app-comprobante-vista [comprobante]="c" />
+  </p-dialog>
+}
+
+<!-- Anular -->
+@if (aAnular(); as c) {
+  <p-dialog header="Anular comprobante" [visible]="true" (visibleChange)="!$event && aAnular.set(null)"
+    [modal]="true" appendTo="body" [style]="{ width: '480px' }" [breakpoints]="{ '560px': '100vw' }" [draggable]="false">
+    <form class="app-form" (ngSubmit)="anular()" novalidate>
+      <div class="form-section">
+        <p class="cp-texto">
+          Se anulará {{ c.tipo === 'FACTURA' ? 'la factura' : 'la boleta' }} <strong>{{ c.numeroCompleto }}</strong>
+          por {{ c.total | currency:'PEN':'S/ ':'1.2-2' }}. SUNAT permite anular hasta 7 días después de emitida.
+          {{ c.simulado ? 'En modo de prueba no se envía nada a SUNAT.' : 'La anulación se comunica a SUNAT y no se puede deshacer.' }}
+        </p>
+        <div class="field">
+          <label for="cp-motivo">Motivo <span class="req">*</span></label>
+          <input id="cp-motivo" pInputText name="motivo" autocomplete="off" placeholder="Ej: datos del cliente equivocados"
+            [ngModel]="motivoAnulacion()" (ngModelChange)="motivoAnulacion.set($event)" />
+        </div>
+      </div>
+      <div class="form-footer">
+        <p-button label="Cancelar" severity="secondary" [text]="true" (click)="aAnular.set(null)" />
+        <p-button type="submit" label="Anular" icon="pi pi-ban" severity="danger" [loading]="anulando()" [disabled]="!motivoAnulacion().trim()" />
+      </div>
+    </form>
+  </p-dialog>
+}

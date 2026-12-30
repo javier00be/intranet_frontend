@@ -206,6 +206,7 @@ export class LayoutComponent {
           items: [
             { label: 'Pagos',    icon: 'pi-wallet',    routerLink: '/director/pagos'    },
             { label: 'Estado de cuenta', icon: 'pi-file-check', routerLink: '/director/estado-cuenta' },
+            { label: 'Boletas y facturas', icon: 'pi-receipt', routerLink: '/director/comprobantes' },
             { label: 'Reportes', icon: 'pi-chart-bar', routerLink: '/director/reportes' }
           ]
         },
@@ -281,6 +282,7 @@ export class LayoutComponent {
     }
     if (url.includes('matriculas')) return 'Matrículas';
     if (url.includes('estado-cuenta')) return 'Estado de cuenta';
+    if (url.includes('/director/comprobantes')) return 'Boletas y facturas';
     if (url.includes('pagos')) return 'Gestión de Pagos';
     if (url.includes('/director/cursos')) return 'Administración de Cursos';
     if (url.includes('profesores')) return 'Gestión de Profesores';
