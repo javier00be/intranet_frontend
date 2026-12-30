@@ -82,5 +82,6 @@
     { "rol": "Familia", "email": "r.perez@horizonte.demo" },
     { "rol": "Alumno", "email": "sofia.perez@horizonte.demo" }
   ],
-  "claveDemo": "hesed2025"
+  "claveDemo": "hesed2025",
+  "facturacion": { "razonSocial": "Colegio Horizonte (colegio ficticio)", "ruc": "", "direccionFiscal": "Dirección de ejemplo" }
 }

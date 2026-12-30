@@ -93,6 +93,21 @@
     </p-table>
   </div>
 
+  <!-- Boletas y facturas emitidas por el colegio -->
+  <section class="comprobantes-card" *ngIf="selected() && comprobantes().length > 0">
+    <h3><i class="pi pi-receipt"></i> Boletas y facturas</h3>
+    <ul>
+      <li *ngFor="let c of comprobantes()">
+        <button type="button" (click)="verComprobante.set(c)">
+          <span class="cp-num">{{ c.numeroCompleto }}</span>
+          <span class="cp-desc">{{ c.descripcion }}</span>
+          <span class="cp-monto">S/ {{ c.total | number:'1.2-2' }}</span>
+          <i class="pi pi-angle-right"></i>
+        </button>
+      </li>
+    </ul>
+  </section>
+
   <div class="empty-state" *ngIf="!loading() && !selected()">
     <i class="pi pi-user"></i>
     <p>Seleccioná un hijo para ver sus pagos.</p>
@@ -139,3 +154,11 @@
   (visibleChange)="verEstadoCuenta.set($event)" [modal]="true" appendTo="body" [style]="{ width: '620px' }" [draggable]="false">
   <app-estado-cuenta-detalle [cuenta]="ec" />
 </p-dialog>
+
+@if (verComprobante(); as c) {
+  <p-dialog [header]="(c.tipo === 'FACTURA' ? 'Factura ' : 'Boleta ') + c.numeroCompleto" [visible]="true"
+    (visibleChange)="!$event && verComprobante.set(null)" [modal]="true" appendTo="body"
+    [style]="{ width: '680px' }" [breakpoints]="{ '720px': '100vw' }" [draggable]="false">
+    <app-comprobante-vista [comprobante]="c" />
+  </p-dialog>
+}

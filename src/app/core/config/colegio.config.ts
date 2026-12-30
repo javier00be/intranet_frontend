@@ -56,6 +56,8 @@ export interface ColegioConfig {
   };
   redes: RedSocial[];
   libroReclamaciones?: string | null;
+  /** Datos del emisor que salen en las boletas y facturas impresas. */
+  facturacion?: { razonSocial: string; ruc: string; direccionFiscal: string };
   usuariosDemo?: UsuarioDemo[];
   claveDemo?: string;
 }
